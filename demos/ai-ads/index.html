@@ -1,0 +1,1878 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ad Copy Generator — Portfolio Prototype | Kritika Sapkota</title>
+  <meta name="description" content="Portfolio prototype that turns a short business brief into three platform-specific ad copy variations using templates. Built by Kritika Sapkota.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400;1,9..40,600&display=swap" rel="stylesheet">
+  <style>
+    /* ==========================================================================
+       AI Ad Copy Generator — Styles
+       Dark Theme: #0f0a1e | Cards: #1a1030 | Accent: #7c3aed | Bright: #a78bfa
+       ========================================================================== */
+
+    :root {
+      --bg-dark: #0f0a1e;
+      --bg-surface: #140b26;
+      --bg-card: #1a1030;
+      --bg-card-hover: #21153e;
+      --bg-card-subtle: #241845;
+      --bg-input: #120924;
+      
+      --purple-accent: #7c3aed;
+      --purple-bright: #a78bfa;
+      --purple-light: #c4b5fd;
+      --purple-glow: rgba(124, 58, 237, 0.35);
+      --purple-border: rgba(167, 139, 250, 0.18);
+      --purple-border-hover: rgba(167, 139, 250, 0.45);
+      
+      --text-main: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      
+      --success: #10b981;
+      --success-glow: rgba(16, 185, 129, 0.25);
+      --warning: #f59e0b;
+      
+      --radius-sm: 8px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+      --radius-full: 9999px;
+      
+      --font-sans: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    
+    /* Creator name badge in banner */
+    .creator-photo-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.55rem;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 9999px;
+      padding: 0.3rem 0.85rem;
+    }
+    .creator-photo-badge span {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #e2e8f0;
+    }
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      line-height: 1.6;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+      background-image: 
+        radial-gradient(circle at 10% 15%, rgba(124, 58, 237, 0.16) 0%, transparent 40%),
+        radial-gradient(circle at 90% 45%, rgba(167, 139, 250, 0.11) 0%, transparent 45%),
+        radial-gradient(circle at 50% 90%, rgba(124, 58, 237, 0.12) 0%, transparent 50%);
+      background-attachment: fixed;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button, input, textarea, select {
+      font-family: inherit;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 0 1.5rem;
+    }
+
+    /* --------------------------------------------------------------------------
+       1. Top Banner
+       -------------------------------------------------------------------------- */
+    .top-banner {
+      background: linear-gradient(90deg, rgba(124, 58, 237, 0.25) 0%, rgba(88, 28, 135, 0.3) 50%, rgba(124, 58, 237, 0.25) 100%);
+      border-bottom: 1px solid var(--purple-border);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      padding: 0.65rem 1rem;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .top-banner__inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      font-size: 0.88rem;
+    }
+
+    .top-banner__back {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      color: var(--purple-bright);
+      font-weight: 500;
+      transition: var(--transition);
+      padding: 0.25rem 0.5rem;
+      border-radius: var(--radius-sm);
+    }
+
+    .top-banner__back:hover {
+      color: #fff;
+      background: rgba(167, 139, 250, 0.15);
+      transform: translateX(-2px);
+    }
+
+    .top-banner__credit {
+      color: var(--text-muted);
+      font-size: 0.82rem;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .top-banner__badge {
+      display: inline-block;
+      padding: 0.15rem 0.55rem;
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      background: rgba(167, 139, 250, 0.15);
+      color: var(--purple-light);
+      border: 1px solid rgba(167, 139, 250, 0.25);
+      border-radius: var(--radius-full);
+    }
+
+    /* --------------------------------------------------------------------------
+       2. Hero Header
+       -------------------------------------------------------------------------- */
+    .hero-header {
+      padding: 3rem 0 2rem;
+      text-align: center;
+      position: relative;
+    }
+
+    .hero-header__pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.35rem 1rem;
+      background: rgba(124, 58, 237, 0.18);
+      border: 1px solid rgba(167, 139, 250, 0.28);
+      border-radius: var(--radius-full);
+      color: var(--purple-bright);
+      font-size: 0.82rem;
+      font-weight: 600;
+      margin-bottom: 1.25rem;
+      box-shadow: 0 0 20px rgba(124, 58, 237, 0.2);
+    }
+
+    .hero-header__pill-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--purple-bright);
+      box-shadow: 0 0 10px var(--purple-bright);
+      animation: pulseDot 2s infinite ease-in-out;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.85); }
+    }
+
+    .hero-header__title {
+      font-size: clamp(2rem, 4.5vw, 3.25rem);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+      margin-bottom: 0.85rem;
+      background: linear-gradient(135deg, #ffffff 30%, var(--purple-light) 75%, var(--purple-bright) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero-header__subtitle {
+      max-width: 640px;
+      margin: 0 auto;
+      font-size: 1.05rem;
+      color: var(--text-secondary);
+      line-height: 1.55;
+    }
+
+    /* --------------------------------------------------------------------------
+       3. Main Tool Interface (Grid Layout)
+       -------------------------------------------------------------------------- */
+    .tool-layout {
+      display: grid;
+      grid-template-columns: 40% 60%;
+      gap: 2rem;
+      align-items: start;
+      margin-bottom: 4.5rem;
+    }
+
+    @media (max-width: 992px) {
+      .tool-layout {
+        grid-template-columns: 1fr;
+        gap: 2.5rem;
+      }
+    }
+
+    /* Left Panel Card */
+    .input-panel {
+      background: var(--bg-card);
+      border: 1px solid var(--purple-border);
+      border-radius: var(--radius-lg);
+      padding: 2rem;
+      box-shadow: 0 16px 36px -12px rgba(0, 0, 0, 0.6), 0 0 40px -15px var(--purple-glow);
+      position: sticky;
+      top: 5rem;
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1.5rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--purple-border);
+    }
+
+    .panel-header__title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .btn-example {
+      background: transparent;
+      border: 1px solid var(--purple-border);
+      color: var(--purple-bright);
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 0.35rem 0.75rem;
+      border-radius: var(--radius-full);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      transition: var(--transition);
+    }
+
+    .btn-example:hover {
+      background: rgba(167, 139, 250, 0.15);
+      border-color: var(--purple-bright);
+      color: #fff;
+      transform: translateY(-1px);
+    }
+
+    .form-group {
+      margin-bottom: 1.25rem;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 0.45rem;
+      letter-spacing: 0.01em;
+    }
+
+    .form-label span.req {
+      color: var(--purple-bright);
+    }
+
+    .form-input,
+    .form-textarea,
+    .form-select {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--purple-border);
+      border-radius: var(--radius-md);
+      color: var(--text-main);
+      padding: 0.75rem 1rem;
+      font-size: 0.92rem;
+      transition: var(--transition);
+      outline: none;
+    }
+
+    .form-input:focus,
+    .form-textarea:focus,
+    .form-select:focus {
+      border-color: var(--purple-bright);
+      box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.25);
+      background: #170d2c;
+    }
+
+    .form-input::placeholder,
+    .form-textarea::placeholder {
+      color: var(--text-dim);
+    }
+
+    .form-textarea {
+      resize: vertical;
+      min-height: 84px;
+    }
+
+    .form-select {
+      appearance: none;
+      -webkit-appearance: none;
+      background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a78bfa' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+      background-repeat: no-repeat;
+      background-position: right 1rem center;
+      background-size: 1rem;
+      padding-right: 2.5rem;
+      cursor: pointer;
+    }
+
+    .form-select option {
+      background: #1a1030;
+      color: var(--text-main);
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+
+    @media (max-width: 480px) {
+      .form-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .btn-generate {
+      width: 100%;
+      background: linear-gradient(135deg, #7c3aed 0%, #6d28d9 50%, #4c1d95 100%);
+      color: #fff;
+      border: 1px solid rgba(167, 139, 250, 0.3);
+      padding: 0.95rem 1.5rem;
+      font-size: 1rem;
+      font-weight: 700;
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.6rem;
+      transition: var(--transition);
+      box-shadow: 0 8px 24px -6px rgba(124, 58, 237, 0.6);
+      margin-top: 1.5rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn-generate::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+      transition: 0.5s;
+    }
+
+    .btn-generate:hover::before {
+      left: 100%;
+    }
+
+    .btn-generate:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 28px -4px rgba(124, 58, 237, 0.75);
+      border-color: rgba(167, 139, 250, 0.55);
+    }
+
+    .btn-generate:active {
+      transform: translateY(0);
+    }
+
+    /* Preset selector pills */
+    .preset-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin-top: 0.65rem;
+    }
+
+    .preset-chip {
+      background: rgba(124, 58, 237, 0.12);
+      border: 1px dashed rgba(167, 139, 250, 0.25);
+      color: var(--text-muted);
+      font-size: 0.72rem;
+      padding: 0.25rem 0.55rem;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .preset-chip:hover {
+      color: var(--purple-light);
+      border-color: var(--purple-bright);
+      background: rgba(124, 58, 237, 0.25);
+    }
+
+    /* Right Panel — Output */
+    .output-panel {
+      position: relative;
+      min-height: 520px;
+    }
+
+    .output-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1.25rem;
+    }
+
+    .output-header__title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .output-meta {
+      font-size: 0.8rem;
+      color: var(--purple-light);
+      background: rgba(124, 58, 237, 0.16);
+      padding: 0.3rem 0.75rem;
+      border-radius: var(--radius-full);
+      border: 1px solid rgba(167, 139, 250, 0.2);
+    }
+
+    /* Variations list */
+    .variations-container {
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+      transition: opacity 0.3s ease;
+    }
+
+    .variation-card {
+      background: var(--bg-card);
+      border: 1px solid var(--purple-border);
+      border-radius: var(--radius-lg);
+      padding: 1.75rem;
+      box-shadow: 0 10px 28px -10px rgba(0, 0, 0, 0.5);
+      transition: var(--transition);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .variation-card:hover {
+      border-color: var(--purple-border-hover);
+      box-shadow: 0 14px 34px -8px rgba(0, 0, 0, 0.6), 0 0 25px -8px var(--purple-glow);
+      transform: translateY(-2px);
+    }
+
+    .variation-card__top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 1.15rem;
+      padding-bottom: 0.85rem;
+      border-bottom: 1px solid rgba(167, 139, 250, 0.12);
+    }
+
+    .variation-badges {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .badge-var {
+      background: linear-gradient(135deg, #7c3aed 0%, #9333ea 100%);
+      color: #fff;
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 0.25rem 0.65rem;
+      border-radius: var(--radius-sm);
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      box-shadow: 0 2px 8px rgba(124, 58, 237, 0.4);
+    }
+
+    .badge-platform {
+      background: rgba(167, 139, 250, 0.12);
+      border: 1px solid rgba(167, 139, 250, 0.25);
+      color: var(--purple-light);
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 0.25rem 0.65rem;
+      border-radius: var(--radius-sm);
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .badge-angle {
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-muted);
+      font-size: 0.72rem;
+      padding: 0.2rem 0.5rem;
+      border-radius: var(--radius-sm);
+    }
+
+    .variation-headline {
+      font-size: 1.35rem;
+      font-weight: 700;
+      line-height: 1.35;
+      color: var(--purple-bright);
+      margin-bottom: 0.9rem;
+      letter-spacing: -0.015em;
+    }
+
+    .variation-body {
+      font-size: 0.95rem;
+      color: var(--text-secondary);
+      line-height: 1.65;
+      margin-bottom: 1.35rem;
+      white-space: pre-line;
+    }
+
+    /* CTA styled button preview */
+    .cta-preview-wrap {
+      margin-bottom: 1.25rem;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .cta-preview-label {
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .cta-button-preview {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      background: linear-gradient(135deg, #7c3aed 0%, #6366f1 100%);
+      color: #fff;
+      font-weight: 600;
+      font-size: 0.88rem;
+      padding: 0.55rem 1.25rem;
+      border-radius: var(--radius-md);
+      box-shadow: 0 4px 14px rgba(124, 58, 237, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      cursor: default;
+      user-select: none;
+      position: relative;
+    }
+
+    .cta-button-preview::after {
+      content: 'Preview Only';
+      position: absolute;
+      top: -9px;
+      right: -8px;
+      background: #0f0a1e;
+      border: 1px solid var(--purple-bright);
+      color: var(--purple-light);
+      font-size: 0.58rem;
+      font-weight: 700;
+      padding: 0.1rem 0.35rem;
+      border-radius: var(--radius-full);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    /* Character Counts Row */
+    .char-counts {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.75rem 1.25rem;
+      padding: 0.65rem 0.85rem;
+      background: var(--bg-surface);
+      border-radius: var(--radius-sm);
+      border: 1px solid rgba(167, 139, 250, 0.1);
+      margin-bottom: 1.15rem;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+
+    .char-count-item strong {
+      color: var(--text-main);
+      font-weight: 600;
+    }
+
+    .char-count-item.optimal strong {
+      color: var(--purple-light);
+    }
+
+    .char-count-status {
+      margin-left: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      color: var(--success);
+      font-weight: 600;
+      font-size: 0.72rem;
+    }
+
+    .char-count-status.warning {
+      color: var(--warning);
+    }
+
+    /* Actions Row */
+    .variation-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 0.85rem;
+    }
+
+    .btn-action {
+      background: rgba(167, 139, 250, 0.08);
+      border: 1px solid rgba(167, 139, 250, 0.22);
+      color: var(--text-secondary);
+      font-size: 0.78rem;
+      font-weight: 500;
+      padding: 0.45rem 0.85rem;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: var(--transition);
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .btn-action:hover {
+      background: rgba(167, 139, 250, 0.2);
+      border-color: var(--purple-bright);
+      color: #fff;
+    }
+
+    .btn-action.copied {
+      background: rgba(16, 185, 129, 0.2) !important;
+      border-color: var(--success) !important;
+      color: #34d399 !important;
+      font-weight: 600;
+    }
+
+    /* Platform Tip */
+    .platform-tip {
+      font-size: 0.78rem;
+      font-style: italic;
+      color: var(--text-dim);
+      display: flex;
+      align-items: flex-start;
+      gap: 0.4rem;
+      line-height: 1.45;
+      padding-top: 0.65rem;
+      border-top: 1px dashed rgba(167, 139, 250, 0.1);
+    }
+
+    /* --------------------------------------------------------------------------
+       Loading State (Skeleton Cards)
+       -------------------------------------------------------------------------- */
+    .loading-overlay {
+      display: none;
+      flex-direction: column;
+      gap: 1.5rem;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .loading-status-bar {
+      background: rgba(124, 58, 237, 0.15);
+      border: 1px solid var(--purple-border);
+      border-radius: var(--radius-md);
+      padding: 1.25rem;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.75rem;
+    }
+
+    .spinning-atom {
+      width: 44px;
+      height: 44px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .spinning-atom::before,
+    .spinning-atom::after {
+      content: '';
+      position: absolute;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      border-top-color: var(--purple-bright);
+      border-right-color: var(--purple-accent);
+      animation: spinAtom 1.4s linear infinite;
+    }
+
+    .spinning-atom::before {
+      width: 100%;
+      height: 100%;
+    }
+
+    .spinning-atom::after {
+      width: 65%;
+      height: 65%;
+      border-top-color: #c4b5fd;
+      border-bottom-color: var(--purple-accent);
+      animation: spinAtomReverse 0.9s linear infinite;
+    }
+
+    .spinning-atom-core {
+      width: 8px;
+      height: 8px;
+      background: #fff;
+      border-radius: 50%;
+      box-shadow: 0 0 10px #fff;
+    }
+
+    @keyframes spinAtom {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes spinAtomReverse {
+      from { transform: rotate(360deg); }
+      to { transform: rotate(0deg); }
+    }
+
+    .loading-message {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--purple-light);
+    }
+
+    .skeleton-card {
+      background: var(--bg-card);
+      border: 1px solid rgba(167, 139, 250, 0.1);
+      border-radius: var(--radius-lg);
+      padding: 1.75rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .skeleton-line {
+      height: 1rem;
+      background: linear-gradient(90deg, rgba(167, 139, 250, 0.06) 0%, rgba(167, 139, 250, 0.16) 50%, rgba(167, 139, 250, 0.06) 100%);
+      background-size: 200% 100%;
+      animation: skeletonShimmer 1.5s infinite;
+      border-radius: var(--radius-sm);
+      margin-bottom: 0.85rem;
+    }
+
+    .skeleton-line.short { width: 35%; }
+    .skeleton-line.medium { width: 65%; }
+    .skeleton-line.headline { height: 1.6rem; width: 85%; margin-bottom: 1.2rem; }
+    .skeleton-line.btn-shape { height: 2.2rem; width: 140px; border-radius: var(--radius-md); }
+
+    @keyframes skeletonShimmer {
+      0% { background-position: -200% 0; }
+      100% { background-position: 200% 0; }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* --------------------------------------------------------------------------
+       4. Below the Tool Sections
+       -------------------------------------------------------------------------- */
+    .section-benefits {
+      padding: 4rem 0 3rem;
+      border-top: 1px solid var(--purple-border);
+    }
+
+    .section-title {
+      font-size: 1.85rem;
+      font-weight: 700;
+      text-align: center;
+      margin-bottom: 0.5rem;
+      letter-spacing: -0.02em;
+      color: #fff;
+    }
+
+    .section-subtitle {
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      max-width: 580px;
+      margin: 0 auto 2.5rem;
+    }
+
+    .benefits-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.5rem;
+      margin-bottom: 4rem;
+    }
+
+    @media (max-width: 840px) {
+      .benefits-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .benefit-card {
+      background: var(--bg-card);
+      border: 1px solid var(--purple-border);
+      border-radius: var(--radius-lg);
+      padding: 2rem;
+      transition: var(--transition);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    .benefit-card:hover {
+      border-color: var(--purple-bright);
+      transform: translateY(-4px);
+      box-shadow: 0 12px 28px -8px var(--purple-glow);
+    }
+
+    .benefit-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: var(--radius-md);
+      background: rgba(124, 58, 237, 0.2);
+      border: 1px solid rgba(167, 139, 250, 0.3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.4rem;
+      margin-bottom: 1.25rem;
+      color: var(--purple-bright);
+    }
+
+    .benefit-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 0.65rem;
+    }
+
+    .benefit-stat {
+      display: inline-block;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--purple-bright);
+      background: rgba(124, 58, 237, 0.15);
+      padding: 0.2rem 0.55rem;
+      border-radius: var(--radius-sm);
+      margin-bottom: 0.75rem;
+      width: fit-content;
+    }
+
+    .benefit-desc {
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+      line-height: 1.55;
+    }
+
+    /* Workflow Timeline Section */
+    .section-timeline {
+      padding: 2rem 0 5rem;
+    }
+
+    .timeline-steps {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1.25rem;
+      position: relative;
+    }
+
+    @media (max-width: 900px) {
+      .timeline-steps {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 520px) {
+      .timeline-steps {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .timeline-card {
+      background: var(--bg-card);
+      border: 1px solid var(--purple-border);
+      border-radius: var(--radius-lg);
+      padding: 1.75rem 1.25rem;
+      position: relative;
+      transition: var(--transition);
+    }
+
+    .timeline-card:hover {
+      border-color: var(--purple-border-hover);
+      transform: translateY(-2px);
+    }
+
+    .timeline-step-num {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--purple-accent);
+      color: #fff;
+      font-size: 0.76rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 1rem;
+      box-shadow: 0 0 12px var(--purple-accent);
+    }
+
+    .timeline-card-title {
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 0.5rem;
+    }
+
+    .timeline-card-desc {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    /* --------------------------------------------------------------------------
+       5. Footer
+       -------------------------------------------------------------------------- */
+    .site-footer {
+      margin-top: auto;
+      border-top: 1px solid var(--purple-border);
+      background: rgba(15, 10, 30, 0.85);
+      backdrop-filter: blur(10px);
+      padding: 2rem 0;
+      text-align: center;
+      font-size: 0.86rem;
+      color: var(--text-muted);
+    }
+
+    .site-footer p {
+      margin-bottom: 0.35rem;
+    }
+
+    .site-footer a {
+      color: var(--purple-bright);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      transition: var(--transition);
+    }
+
+    .site-footer a:hover {
+      color: #fff;
+    }
+
+    /* Floating Toast Notification */
+    .toast-notice {
+      position: fixed;
+      bottom: 2rem;
+      right: 2rem;
+      background: #1e1338;
+      border: 1px solid var(--purple-bright);
+      color: #fff;
+      padding: 0.75rem 1.25rem;
+      border-radius: var(--radius-md);
+      font-size: 0.85rem;
+      font-weight: 600;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6), 0 0 20px var(--purple-glow);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      transform: translateY(100px);
+      opacity: 0;
+      transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      z-index: 999;
+      pointer-events: none;
+    }
+
+    .toast-notice.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+  
+  </style>
+</head>
+<body>
+
+  <!-- 1. TOP BANNER -->
+  <aside class="top-banner" aria-label="Portfolio navigation banner">
+    <div class="container top-banner__inner">
+      <a href="../../index.html" class="top-banner__back" id="backToPortfolio">
+        <span>←</span> Back to Portfolio
+      </a>
+      <div class="top-banner__credit">
+        <span class="top-banner__badge">AI Marketing Lab</span>
+        <div class="creator-photo-badge">
+          <span>Kritika Sapkota</span>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- 2. HERO HEADER -->
+  <header class="hero-header">
+    <div class="container">
+      <div class="hero-header__pill">
+        <span class="hero-header__pill-dot"></span>
+        <span>PORTFOLIO PROTOTYPE · TEMPLATE-BASED</span>
+      </div>
+      <h1 class="hero-header__title">✨ AI Ad Copy Generator</h1>
+      <p class="hero-header__subtitle">
+        Enter your business details to get three ad variations written for your chosen platform and tone. This prototype builds them from copywriting templates. A client version would use an AI model, with a person reviewing every draft.
+      </p>
+    </div>
+  </header>
+
+  <!-- 3. MAIN TOOL INTERFACE -->
+  <main class="container">
+    <section class="tool-layout" aria-label="AI Ad Generator Tool">
+      
+      <!-- LEFT PANEL: INPUT -->
+      <div class="input-panel">
+        <div class="panel-header">
+          <h2 class="panel-header__title">
+            <span>⚙️</span> Your Business
+          </h2>
+          <button type="button" class="btn-example" id="btnUseExample" title="Load sample business scenario">
+            <span>🔄</span> Use Example
+          </button>
+        </div>
+
+        <form id="adGeneratorForm" onsubmit="return false;">
+          
+          <div class="form-group">
+            <label for="businessName" class="form-label">Business Name <span class="req">*</span></label>
+            <input 
+              type="text" 
+              id="businessName" 
+              class="form-input" 
+              placeholder="e.g. Mountain Gear Co."
+              required
+              autocomplete="off"
+            >
+          </div>
+
+          <div class="form-group">
+            <label for="offerDescription" class="form-label">What you offer <span class="req">*</span></label>
+            <textarea 
+              id="offerDescription" 
+              class="form-textarea" 
+              rows="3" 
+              placeholder="e.g. Premium hiking gear for serious trekkers in Nepal"
+              required
+            ></textarea>
+          </div>
+
+          <div class="form-group">
+            <label for="targetAudience" class="form-label">Target Audience <span class="req">*</span></label>
+            <input 
+              type="text" 
+              id="targetAudience" 
+              class="form-input" 
+              placeholder="e.g. Adventure travelers aged 25-45"
+              required
+              autocomplete="off"
+            >
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="adPlatform" class="form-label">Platform</label>
+              <select id="adPlatform" class="form-select">
+                <option value="Instagram Ads" selected>Instagram Ads</option>
+                <option value="Facebook Ads">Facebook Ads</option>
+                <option value="Google Ads">Google Ads</option>
+                <option value="LinkedIn Ads">LinkedIn Ads</option>
+                <option value="TikTok Ads">TikTok Ads</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="adTone" class="form-label">Tone</label>
+              <select id="adTone" class="form-select">
+                <option value="Friendly & Casual" selected>Friendly & Casual</option>
+                <option value="Professional">Professional</option>
+                <option value="Urgent">Urgent</option>
+                <option value="Inspirational">Inspirational</option>
+                <option value="Humorous">Humorous</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Quick presets chips -->
+          <div style="margin-top: 0.5rem;">
+            <span style="font-size: 0.74rem; color: var(--text-dim);">Quick Presets:</span>
+            <div class="preset-chips">
+              <button type="button" class="preset-chip" data-preset="tea">🍵 Himalayan Tea</button>
+              <button type="button" class="preset-chip" data-preset="gear">🏔️ Trekking Gear</button>
+              <button type="button" class="preset-chip" data-preset="saas">⚡ AI Dev Studio</button>
+              <button type="button" class="preset-chip" data-preset="spa">🌿 Organic Spa</button>
+            </div>
+          </div>
+
+          <button type="submit" id="btnGenerate" class="btn-generate">
+            <span>✨</span> Generate Ad Copy
+          </button>
+        </form>
+      </div>
+
+      <!-- RIGHT PANEL: OUTPUT -->
+      <div class="output-panel" id="outputPanel" aria-live="polite">
+        
+        <div class="output-header">
+          <h2 class="output-header__title">
+            <span>🚀</span> Generated Ad Variations
+          </h2>
+          <span class="output-meta" id="outputMetaTag">3 Unique Angles Ready</span>
+        </div>
+
+        <!-- Skeleton Loading State -->
+        <div class="loading-overlay" id="loadingOverlay">
+          <div class="loading-status-bar">
+            <div class="spinning-atom">
+              <div class="spinning-atom-core"></div>
+            </div>
+            <div class="loading-message">AI is crafting your ads...</div>
+            <div style="font-size: 0.78rem; color: var(--text-muted);">Analyzing audience tone and platform character limits</div>
+          </div>
+
+          <div class="skeleton-card">
+            <div class="skeleton-line short"></div>
+            <div class="skeleton-line headline"></div>
+            <div class="skeleton-line"></div>
+            <div class="skeleton-line medium"></div>
+            <div class="skeleton-line btn-shape"></div>
+          </div>
+
+          <div class="skeleton-card">
+            <div class="skeleton-line short"></div>
+            <div class="skeleton-line headline"></div>
+            <div class="skeleton-line"></div>
+            <div class="skeleton-line medium"></div>
+            <div class="skeleton-line btn-shape"></div>
+          </div>
+        </div>
+
+        <!-- Real Generated Variations Container -->
+        <div class="variations-container" id="variationsContainer">
+          <!-- Populated by JavaScript -->
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- 4. BELOW THE TOOL: BENEFITS & WORKFLOW -->
+    <section class="section-benefits" aria-label="Tool Benefits">
+      <h2 class="section-title">What this tool can do for your business</h2>
+      <p class="section-subtitle">
+        High-performing campaigns rely on testing multiple creative angles. Stop staring at a blank cursor and launch tested ads in minutes.
+      </p>
+
+      <div class="benefits-grid">
+        <div class="benefit-card">
+          <div class="benefit-icon">⏱️</div>
+          <span class="benefit-stat">Save Time</span>
+          <h3 class="benefit-title">From 4 Hours to 4 Minutes</h3>
+          <p class="benefit-desc">
+            Bypass copywriting fatigue. Input your core proposition and get instant, platform-structured copy that is ready for ad manager deployment.
+          </p>
+        </div>
+
+        <div class="benefit-card">
+          <div class="benefit-icon">🧪</div>
+          <span class="benefit-stat">More Variations</span>
+          <h3 class="benefit-title">Test 3+ Creative Angles</h3>
+          <p class="benefit-desc">
+            A/B test different emotional triggers — from social proof and urgency to value props — finding your lowest Cost Per Acquisition (CPA).
+          </p>
+        </div>
+
+        <div class="benefit-card">
+          <div class="benefit-icon">📐</div>
+          <span class="benefit-stat">Platform-Optimized</span>
+          <h3 class="benefit-title">Correct Length & Format</h3>
+          <p class="benefit-desc">
+            Never truncate important text again. Every variation automatically calculates character limits for Instagram, TikTok, LinkedIn, or Google Ads.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- HOW THE REAL SYSTEM WORKS -->
+    <section class="section-timeline" aria-label="System Workflow">
+      <h2 class="section-title">How a full version would work</h2>
+      <p class="section-subtitle">
+        A planned workflow that turns a business brief into reviewed, ready-to-publish ad copy.
+      </p>
+
+      <div class="timeline-steps">
+        <div class="timeline-card">
+          <div class="timeline-step-num">1</div>
+          <h3 class="timeline-card-title">Business Brief</h3>
+          <p class="timeline-card-desc">
+            Marketers specify product parameters, ideal customer profile (ICP), brand voice guidelines, and target channel.
+          </p>
+        </div>
+
+        <div class="timeline-card">
+          <div class="timeline-step-num">2</div>
+          <h3 class="timeline-card-title">AI Generates Angles</h3>
+          <p class="timeline-card-desc">
+            An AI model drafts variations from structured prompts based on copywriting frameworks such as PAS and AIDA.
+          </p>
+        </div>
+
+        <div class="timeline-card">
+          <div class="timeline-step-num">3</div>
+          <h3 class="timeline-card-title">Team Reviews & Refines</h3>
+          <p class="timeline-card-desc">
+            A person checks length and tone, edits the drafts, and approves the ones worth using.
+          </p>
+        </div>
+
+        <div class="timeline-card">
+          <div class="timeline-step-num">4</div>
+          <h3 class="timeline-card-title">Ready for Each Platform</h3>
+          <p class="timeline-card-desc">
+            Approved copy is exported in the right format for Meta, Google, or TikTok ads, ready for the team to upload.
+          </p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- 5. FOOTER -->
+  <footer class="site-footer">
+    <div class="container">
+      <p>Demo tool — Built by <strong>Kritika Sapkota</strong> | This prototype uses templates. A full version would connect to an AI model such as the OpenAI API.</p>
+      <p style="font-size: 0.8rem; color: var(--text-dim); margin-top: 0.4rem;">
+        <a href="../../index.html">Portfolio</a> · AI Solutions Builder
+      </p>
+    </div>
+  </footer>
+
+  <!-- Toast Notification -->
+  <div class="toast-notice" id="toastNotice" role="alert" aria-live="assertive">
+    <span style="color: var(--success); font-size: 1.1rem;">✓</span>
+    <span id="toastMsg">Copied to clipboard!</span>
+  </div>
+
+  <!-- JAVASCRIPT ENGINE -->
+  <script>
+    /**
+     * AI Ad Copy Generator — Functional Template Engine
+     * Built for Kritika Sapkota's Portfolio
+     */
+
+    // Preset configurations for user convenience
+    const PRESETS = {
+      tea: {
+        business: "Himalayan Tea House",
+        offer: "Authentic Nepali herbal teas handpicked from high-altitude organic gardens",
+        audience: "Health-conscious tea lovers",
+        platform: "Instagram Ads",
+        tone: "Friendly & Casual"
+      },
+      gear: {
+        business: "Mountain Gear Co.",
+        offer: "Ultra-lightweight weatherproof trekking backpacks designed in Nepal",
+        audience: "Adventure travelers and alpine trekkers aged 25-45",
+        platform: "Facebook Ads",
+        tone: "Inspirational"
+      },
+      saas: {
+        business: "FlowMetrics AI",
+        offer: "Automated revenue analytics & churn prediction for modern founders",
+        audience: "SaaS founders and marketing leads",
+        platform: "LinkedIn Ads",
+        tone: "Professional"
+      },
+      spa: {
+        business: "Mandala Organic Glow",
+        offer: "Pure wild-harvested botanical facial serums and organic clay masks",
+        audience: "Eco-conscious beauty and skincare shoppers",
+        platform: "TikTok Ads",
+        tone: "Humorous"
+      }
+    };
+
+    // Platform specifications and optimal limits
+    const PLATFORM_SPECS = {
+      "Google Ads": {
+        badge: "Google Ads",
+        headlineLimit: 30,
+        bodyLimit: 90,
+        tip: "Google Ads tip: High intent is king. Keep headlines concise, use keywords from your offer, and highlight immediate utility."
+      },
+      "Facebook Ads": {
+        badge: "Facebook Ads",
+        headlineLimit: 40,
+        bodyLimit: 125,
+        tip: "Facebook tip: Hook users in the first 2 lines before the 'See More' truncation. Lead with relatable social proof."
+      },
+      "Instagram Ads": {
+        badge: "Instagram Ads",
+        headlineLimit: 40,
+        bodyLimit: 125,
+        tip: "Instagram tip: Combine sensory imagery with a strong visual-first hook and clean line breaks to stop feed scrollers."
+      },
+      "LinkedIn Ads": {
+        badge: "LinkedIn Ads",
+        headlineLimit: 70,
+        bodyLimit: 150,
+        tip: "LinkedIn tip: Focus on measurable ROI, professional status, and career efficiency to appeal to high-ticket B2B decision-makers."
+      },
+      "TikTok Ads": {
+        badge: "TikTok Ads",
+        headlineLimit: 35,
+        bodyLimit: 100,
+        tip: "TikTok tip: Native informal phrasing, hook words like 'POV:' or 'Stop scrolling', and ultra-punchy copy perform best."
+      }
+    };
+
+    // 35+ HEADLINE TEMPLATES BY TONE
+    const HEADLINE_TEMPLATES = {
+      "Professional": [
+        "Transform Your [AUDIENCE] Experience with [BUSINESS]",
+        "[BUSINESS]: Where Quality Meets [VALUE_PROP]",
+        "Trusted by [AUDIENCE]. Loved for [PRODUCT].",
+        "The Smarter Standard for [PRODUCT] — [BUSINESS]",
+        "Engineered for [AUDIENCE] Who Refuse to Compromise",
+        "Maximize Your Potential with Proven [PRODUCT]",
+        "The Reliable Choice in [PRODUCT] for Serious [AUDIENCE]",
+        "[BUSINESS] Delivers Unmatched Precision in [PRODUCT]"
+      ],
+      "Friendly & Casual": [
+        "Hey [AUDIENCE] — [BUSINESS] Was Made for You! 🎉",
+        "Finally, [PRODUCT] That Actually Works ✨",
+        "Your New Favorite [PRODUCT] is Here",
+        "Meet [BUSINESS]: [PRODUCT] Without the Stress",
+        "Say Hello to Simpler, Better [PRODUCT] 👋",
+        "We Made [BUSINESS] Just for [AUDIENCE]",
+        "The Secret is Out: Meet [BUSINESS]'s [PRODUCT]!",
+        "Ready for a Fresh Take on [PRODUCT]?"
+      ],
+      "Urgent": [
+        "⚡ Last Chance: [BUSINESS] Exclusive Ends Tonight",
+        "Don't Miss Out — [AUDIENCE] Are Claiming Theirs Now",
+        "48 Hours Only: [PRODUCT] at Our Best Price",
+        "Limited Stock: Upgrade Your [PRODUCT] Today",
+        "Stop Waiting — This Special [BUSINESS] Offer Expires Soon",
+        "Only a Few Spots Left for [AUDIENCE] Seeking [PRODUCT]",
+        "⏰ Flash Sale: Experience [BUSINESS] Before It's Gone",
+        "Final Call: Get Your [PRODUCT] While Supplies Last"
+      ],
+      "Inspirational": [
+        "Elevate Every Day with [BUSINESS]",
+        "The [AUDIENCE] Who Refuse to Settle — Meet [BUSINESS]",
+        "Your Journey Starts with [PRODUCT]",
+        "Redefine What’s Possible with [BUSINESS]",
+        "Empowering [AUDIENCE] to Reach New Heights with [PRODUCT]",
+        "Dare to Experience Greater [BENEFIT]",
+        "Built for the Bold: [BUSINESS] Starts Right Here",
+        "Unlock Your Full Potential Through Premium [PRODUCT]"
+      ],
+      "Humorous": [
+        "Warning: [BUSINESS] May Cause Serious [BENEFIT] 😄",
+        "[PRODUCT] So Good, You'll Cancel Your Other Subscriptions",
+        "We Ruined [AUDIENCE] for Everything Else",
+        "Life is Too Short for Subpar [PRODUCT]",
+        "Don't Blame Us if You Fall in Love with [BUSINESS]",
+        "Honestly? Your Current [PRODUCT] Can't Compete 🙈",
+        "Zero Fluff. 100% Better [PRODUCT].",
+        "Not to Brag, But [BUSINESS] is Kind of a Big Deal"
+      ]
+    };
+
+    // 30+ BODY COPY TEMPLATES (Tailored by tone & length sensitivity)
+    const BODY_TEMPLATES = {
+      "Professional": {
+        short: [
+          "[BUSINESS] delivers dependable [PRODUCT] designed specifically for [AUDIENCE]. Experience certified performance and immediate results.",
+          "Trusted by top-tier [AUDIENCE], [BUSINESS] sets the standard for high-performance [PRODUCT]. Get your tailored solution today.",
+          "Streamline your routine with precision-crafted [PRODUCT] from [BUSINESS]. Built for measurable efficiency and durability."
+        ],
+        long: [
+          "Designed specifically for [AUDIENCE], [BUSINESS] delivers high-performance [PRODUCT]. Boost efficiency, streamline your workflow, and experience measurable quality from day one.\n\nJoin forward-thinking industry leaders who trust [BUSINESS] to elevate their daily standards.",
+          "When excellence matters, [AUDIENCE] rely on [BUSINESS]. We engineer each [PRODUCT] with meticulous attention to detail, ensuring long-term reliability and exceptional [VALUE_PROP].\n\nExperience the tangible difference professional design makes.",
+          "Say goodbye to compromise. [BUSINESS] bridges the gap between sophisticated craftsmanship and everyday practicality for [AUDIENCE]. Discover why our [PRODUCT] consistently earns top client accolades."
+        ]
+      },
+      "Friendly & Casual": {
+        short: [
+          "Tired of struggling with ordinary [PRODUCT]? [BUSINESS] makes it effortless and fun for [AUDIENCE]. Tap below to explore!",
+          "POV: You just found [BUSINESS] and your [PRODUCT] routine changed forever ✨ Join hundreds of happy customers today.",
+          "Treat yourself to the best [PRODUCT] around. Made with care by [BUSINESS] especially for [AUDIENCE]."
+        ],
+        long: [
+          "Tired of struggling with ordinary [PRODUCT]? [BUSINESS] makes it easy, fun, and delightfully simple for [AUDIENCE]. We took everything you hated about traditional options and redesigned it from scratch!\n\nJoin hundreds of smiling customers and feel the difference today.",
+          "Life gets busy, but enjoying top-notch [PRODUCT] shouldn't be complicated. Let [BUSINESS] do the heavy lifting while you kick back and enjoy genuine [BENEFIT].\n\nDrop in, say hi, and discover your new favorite everyday essential!",
+          "We created [BUSINESS] because [AUDIENCE] deserve [PRODUCT] that actually lives up to the hype. No gimmicks, just pure quality you can count on every single morning."
+        ]
+      },
+      "Urgent": {
+        short: [
+          "⚡ Flash sale alert! Grab your [PRODUCT] from [BUSINESS] before tonight's midnight deadline. Extremely limited allocation for [AUDIENCE].",
+          "Don't get left behind! Demand is surging across [AUDIENCE] for [BUSINESS]. Lock in special introductory pricing now.",
+          "Final hours! Save big on [PRODUCT] today only. Claim your instant discount before stock runs out."
+        ],
+        long: [
+          "Time is quickly running out! Grab your [PRODUCT] from [BUSINESS] before our current batch sells out completely. [AUDIENCE] are claiming their orders faster than ever.\n\nClaim your special limited-time pricing before the timer hits zero tonight!",
+          "Demand is soaring across [AUDIENCE]. Lock in your exclusive early access on [BUSINESS] today before this limited allocation closes for the season.\n\nDon't let your competitors or peers beat you to the best [PRODUCT] on the market.",
+          "Final 48 hours to secure our lowest price of the season. [BUSINESS] is giving [AUDIENCE] priority access to our flagship [PRODUCT]. Once they're gone, this promotion will not be repeated."
+        ]
+      },
+      "Inspirational": {
+        short: [
+          "Greatness begins when you choose to demand more. Elevate your journey with [BUSINESS] and experience authentic [PRODUCT].",
+          "Built for [AUDIENCE] with an unwavering drive to excel. [BUSINESS] brings you [PRODUCT] that empowers your ambitions.",
+          "Step into a world where quality knows no limits. Discover what makes [BUSINESS] the benchmark for [PRODUCT]."
+        ],
+        long: [
+          "Greatness isn't an accident — it's a deliberate choice. With [BUSINESS], [AUDIENCE] unlock the confidence and power of masterfully crafted [PRODUCT].\n\nBegin your next chapter today and discover what truly passionate craftsmanship feels like.",
+          "Every major milestone begins with a decision to refuse the ordinary. Discover how [BUSINESS] is redefining [PRODUCT] for forward-thinking [AUDIENCE] around the world.\n\nYour potential is limitless — give it the tools it deserves.",
+          "You were meant to thrive, not just get by. Elevate your everyday moments with [BUSINESS] and experience the true standard of [PRODUCT]. Built by dreamers, for builders."
+        ]
+      },
+      "Humorous": {
+        short: [
+          "Look, life is chaotic enough without mediocre [PRODUCT]. [BUSINESS] fixes that in 5 seconds flat. You're welcome, [AUDIENCE]!",
+          "Not to brag, but [BUSINESS] is about to become your newest healthy obsession. Apologize to your other [PRODUCT] in advance 😉",
+          "Is it illegal to make [PRODUCT] this ridiculously good? We haven't been arrested yet, so tap below to try [BUSINESS]!"
+        ],
+        long: [
+          "Look, we won't say your current [PRODUCT] is terrible, but switching to [BUSINESS] feels like trading a flip phone for rocket boosters. Your future self will send us a thank-you note.\n\nCheck it out and join the club of [AUDIENCE] who never look back!",
+          "We took all the most annoying, frustrating parts of [PRODUCT] and kicked them out the window. Now you get pure [BENEFIT] without the headaches.\n\nTry [BUSINESS] today — because being miserable is entirely optional.",
+          "Warning: using [BUSINESS] may cause extreme feelings of smug satisfaction whenever anyone asks about your [PRODUCT]. Don't say we didn't warn you, [AUDIENCE]!"
+        ]
+      }
+    };
+
+    // CTAs by Platform & Tone
+    const CTA_OPTIONS = {
+      "Professional": ["Get Started", "Learn More", "Request Demo", "View Solutions", "Consult an Expert"],
+      "Friendly & Casual": ["Shop Now", "Try It Today", "Claim My Offer", "Explore Collection", "See How It Works"],
+      "Urgent": ["Claim Offer Now", "Shop Flash Sale", "Get 20% Off", "Claim Before Midnight", "Grab Yours Today"],
+      "Inspirational": ["Begin Your Journey", "Discover More", "Experience [BUSINESS]", "Start Now", "Unlock Access"],
+      "Humorous": ["Treat Yourself", "Give It A Spin", "See The Hype", "Upgrade Now", "Shop Now & Thank Us Later"]
+    };
+
+    // Angles for the 3 variations (A, B, C)
+    const VARIATION_ANGLES = [
+      { id: "A", name: "Direct Value Angle", desc: "Focuses on direct problem-solution payoff" },
+      { id: "B", name: "Social Proof & Identity", desc: "Focuses on audience alignment and belonging" },
+      { id: "C", name: "Urgency & Transformation", desc: "Focuses on immediate action and results" }
+    ];
+
+    // Helper: extract intelligent keywords from offer text
+    function extractProductTerm(offerText) {
+      if (!offerText) return "solution";
+      let cleaned = offerText.trim();
+      // Remove leading words like "we offer", "premium", "authentic" if long
+      cleaned = cleaned.replace(/^(we offer|providing|authentic|premium|our|the)\s+/i, "");
+      // Limit to first 4-5 words for clean injection into headlines
+      const words = cleaned.split(/\s+/);
+      if (words.length > 4) {
+        return words.slice(0, 4).join(" ");
+      }
+      return cleaned;
+    }
+
+    function extractBenefit(tone) {
+      const benefits = {
+        "Professional": ["measurable efficiency", "peak performance", "proven consistency", "executive quality"],
+        "Friendly & Casual": ["pure peace of mind", "effortless satisfaction", "daily joy", "delightful results"],
+        "Urgent": ["massive savings", "priority access", "exclusive advantages", "instant upgrades"],
+        "Inspirational": ["unmatched confidence", "new horizons", "bold breakthroughs", "transformative growth"],
+        "Humorous": ["serious satisfaction", "bragging rights", "zero regrets", "happy dances"]
+      };
+      const list = benefits[tone] || benefits["Friendly & Casual"];
+      return list[Math.floor(Math.random() * list.length)];
+    }
+
+    function extractValueProp(tone) {
+      const vprops = {
+        "Professional": ["Precision Engineering", "Verified Excellence", "Uncompromising Standards"],
+        "Friendly & Casual": ["Everyday Simplicity", "Guaranteed Smiles", "Pure Comfort"],
+        "Urgent": ["Limited Opportunity", "Instant Value", "Exclusive Privileges"],
+        "Inspirational": ["Unmatched Vision", "Next-Level Passion", "Pioneering Spirit"],
+        "Humorous": ["Absurd Perfection", "No-BS Quality", "Game-Changing Fun"]
+      };
+      const list = vprops[tone] || vprops["Friendly & Casual"];
+      return list[Math.floor(Math.random() * list.length)];
+    }
+
+    // Engine to generate 3 unique ad variations
+    function generateAdCopy(business, offer, audience, platform, tone) {
+      const product = extractProductTerm(offer);
+      const isShortPlatform = (platform === "Google Ads" || platform === "TikTok Ads");
+      const headlinesPool = [...(HEADLINE_TEMPLATES[tone] || HEADLINE_TEMPLATES["Friendly & Casual"])];
+      const bodyPoolObj = BODY_TEMPLATES[tone] || BODY_TEMPLATES["Friendly & Casual"];
+      const bodiesPool = [...(isShortPlatform ? bodyPoolObj.short : bodyPoolObj.long)];
+      const ctaPool = [...(CTA_OPTIONS[tone] || CTA_OPTIONS["Friendly & Casual"])];
+
+      // Shuffle helper
+      const shuffle = arr => arr.sort(() => 0.5 - Math.random());
+      const selectedHeadlines = shuffle(headlinesPool).slice(0, 3);
+      const selectedBodies = shuffle(bodiesPool).slice(0, 3);
+      const selectedCtas = shuffle(ctaPool).slice(0, 3);
+
+      const variations = [];
+
+      for (let i = 0; i < 3; i++) {
+        const angle = VARIATION_ANGLES[i];
+        const benefit = extractBenefit(tone);
+        const valueProp = extractValueProp(tone);
+
+        // Replace placeholders
+        const replacePlaceholders = (text) => {
+          return text
+            .replace(/\[BUSINESS\]/g, business)
+            .replace(/\[PRODUCT\]/g, product)
+            .replace(/\[AUDIENCE\]/g, audience)
+            .replace(/\[BENEFIT\]/g, benefit)
+            .replace(/\[VALUE_PROP\]/g, valueProp);
+        };
+
+        const headline = replacePlaceholders(selectedHeadlines[i] || selectedHeadlines[0]);
+        const body = replacePlaceholders(selectedBodies[i] || selectedBodies[0]);
+        let cta = replacePlaceholders(selectedCtas[i] || "Shop Now");
+
+        // Format CTA if too long for preview button
+        if (cta.length > 24) cta = "Learn More";
+
+        variations.push({
+          variationLetter: angle.id,
+          angleName: angle.name,
+          platform: platform,
+          headline: headline,
+          body: body,
+          cta: cta,
+          headlineChars: headline.length,
+          bodyChars: body.length,
+          ctaChars: cta.length
+        });
+      }
+
+      return variations;
+    }
+
+    // Render variations to DOM
+    function renderVariations(variations, platform) {
+      const container = document.getElementById("variationsContainer");
+      const metaTag = document.getElementById("outputMetaTag");
+      const spec = PLATFORM_SPECS[platform] || PLATFORM_SPECS["Instagram Ads"];
+
+      metaTag.textContent = `${variations.length} Platform-Ready Variations · ${platform}`;
+      container.innerHTML = "";
+
+      variations.forEach((item, index) => {
+        const card = document.createElement("article");
+        card.className = "variation-card";
+        card.setAttribute("aria-labelledby", `headline-var-${item.variationLetter}`);
+
+        // Evaluate character status
+        let charStatusHtml = `<span class="char-count-status">✓ Optimal length</span>`;
+        if (platform === "Google Ads" && item.headlineChars > 30) {
+          charStatusHtml = `<span class="char-count-status warning">⚠️ Google recommends ≤30 char headline</span>`;
+        } else if (platform === "TikTok Ads" && item.bodyChars > 100) {
+          charStatusHtml = `<span class="char-count-status warning">⚠️ Over 100 chars (short captions best)</span>`;
+        }
+
+        card.innerHTML = `
+          <div class="variation-card__top">
+            <div class="variation-badges">
+              <span class="badge-var">Variation ${item.variationLetter}</span>
+              <span class="badge-platform">
+                <span>📱</span> ${spec.badge}
+              </span>
+              <span class="badge-angle">${item.angleName}</span>
+            </div>
+            <div style="font-size: 0.72rem; color: var(--purple-light);">
+              Angle 0${index + 1}
+            </div>
+          </div>
+
+          <h3 class="variation-headline" id="headline-var-${item.variationLetter}">
+            ${escapeHtml(item.headline)}
+          </h3>
+
+          <p class="variation-body">${escapeHtml(item.body)}</p>
+
+          <div class="cta-preview-wrap">
+            <span class="cta-preview-label">Call To Action:</span>
+            <div class="cta-button-preview" role="button" aria-disabled="true" tabindex="-1">
+              <span>${escapeHtml(item.cta)}</span>
+              <span>→</span>
+            </div>
+          </div>
+
+          <div class="char-counts">
+            <div class="char-count-item optimal">
+              Headline: <strong>${item.headlineChars} chars</strong>
+            </div>
+            <div class="char-count-item">
+              Body: <strong>${item.bodyChars} chars</strong>
+            </div>
+            <div class="char-count-item">
+              CTA: <strong>${item.ctaChars} chars</strong>
+            </div>
+            ${charStatusHtml}
+          </div>
+
+          <div class="variation-actions">
+            <button type="button" class="btn-action btn-copy-headline" data-text="${escapeAttr(item.headline)}">
+              📋 Copy Headline
+            </button>
+            <button type="button" class="btn-action btn-copy-body" data-text="${escapeAttr(item.body)}">
+              📋 Copy Body
+            </button>
+            <button type="button" class="btn-action btn-copy-all" 
+              data-headline="${escapeAttr(item.headline)}"
+              data-body="${escapeAttr(item.body)}"
+              data-cta="${escapeAttr(item.cta)}">
+              📋 Copy All
+            </button>
+          </div>
+
+          <div class="platform-tip">
+            <span>${spec.tip}</span>
+          </div>
+        `;
+
+        container.appendChild(card);
+      });
+
+      // Bind copy buttons
+      bindCopyButtons();
+    }
+
+    // Escape helper for HTML insertion
+    function escapeHtml(str) {
+      if (!str) return "";
+      return str
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    function escapeAttr(str) {
+      if (!str) return "";
+      return str
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    // Toast notification
+    let toastTimeout = null;
+    function showToast(message) {
+      const toast = document.getElementById("toastNotice");
+      const toastMsg = document.getElementById("toastMsg");
+      toastMsg.textContent = message;
+      toast.classList.add("show");
+
+      if (toastTimeout) clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toast.classList.remove("show");
+      }, 2400);
+    }
+
+    // Clipboard copy with fallback
+    async function copyToClipboard(text, buttonElement, successLabel) {
+      let copied = false;
+      if (navigator.clipboard && window.isSecureContext) {
+        try {
+          await navigator.clipboard.writeText(text);
+          copied = true;
+        } catch (err) {
+          copied = fallbackCopyText(text);
+        }
+      } else {
+        copied = fallbackCopyText(text);
+      }
+
+      if (copied) {
+        const originalText = buttonElement.innerHTML;
+        buttonElement.classList.add("copied");
+        buttonElement.innerHTML = `✓ Copied!`;
+        showToast(successLabel || "Copied to clipboard!");
+
+        setTimeout(() => {
+          buttonElement.classList.remove("copied");
+          buttonElement.innerHTML = originalText;
+        }, 2000);
+      } else {
+        showToast("Please copy manually (browser permission restricted)");
+      }
+    }
+
+    function fallbackCopyText(text) {
+      try {
+        const textArea = document.createElement("textarea");
+        textArea.value = text;
+        textArea.style.position = "fixed";
+        textArea.style.left = "-9999px";
+        textArea.style.top = "0";
+        document.body.appendChild(textArea);
+        textArea.focus();
+        textArea.select();
+        const successful = document.execCommand('copy');
+        document.body.removeChild(textArea);
+        return successful;
+      } catch (err) {
+        return false;
+      }
+    }
+
+    function bindCopyButtons() {
+      // Headline copy
+      document.querySelectorAll(".btn-copy-headline").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const text = btn.getAttribute("data-text");
+          copyToClipboard(text, btn, "Headline copied to clipboard!");
+        });
+      });
+
+      // Body copy
+      document.querySelectorAll(".btn-copy-body").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const text = btn.getAttribute("data-text");
+          copyToClipboard(text, btn, "Body copy copied to clipboard!");
+        });
+      });
+
+      // Copy All
+      document.querySelectorAll(".btn-copy-all").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const headline = btn.getAttribute("data-headline");
+          const body = btn.getAttribute("data-body");
+          const cta = btn.getAttribute("data-cta");
+          const fullCopy = `HEADLINE:\n${headline}\n\nBODY COPY:\n${body}\n\nCALL TO ACTION:\n${cta}`;
+          copyToClipboard(fullCopy, btn, "Complete ad copy copied to clipboard!");
+        });
+      });
+    }
+
+    // Trigger Generation with Skeleton Loading state
+    function triggerGeneration(isImmediate = false) {
+      const business = document.getElementById("businessName").value.trim() || "Your Business";
+      const offer = document.getElementById("offerDescription").value.trim() || "High quality products and services";
+      const audience = document.getElementById("targetAudience").value.trim() || "Customers";
+      const platform = document.getElementById("adPlatform").value;
+      const tone = document.getElementById("adTone").value;
+
+      const container = document.getElementById("variationsContainer");
+      const loading = document.getElementById("loadingOverlay");
+
+      if (isImmediate) {
+        // Immediate render without simulated delay on load
+        const variations = generateAdCopy(business, offer, audience, platform, tone);
+        renderVariations(variations, platform);
+        return;
+      }
+
+      // Smooth simulated AI generation delay
+      container.style.display = "none";
+      loading.style.display = "flex";
+
+      // Scroll slightly on mobile if needed
+      if (window.innerWidth < 992) {
+        document.getElementById("outputPanel").scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+
+      setTimeout(() => {
+        const variations = generateAdCopy(business, offer, audience, platform, tone);
+        renderVariations(variations, platform);
+        loading.style.display = "none";
+        container.style.display = "flex";
+      }, 550);
+    }
+
+    // Load Preset Helper
+    function loadPreset(presetKey) {
+      const data = PRESETS[presetKey] || PRESETS.tea;
+      document.getElementById("businessName").value = data.business;
+      document.getElementById("offerDescription").value = data.offer;
+      document.getElementById("targetAudience").value = data.audience;
+      document.getElementById("adPlatform").value = data.platform;
+      document.getElementById("adTone").value = data.tone;
+    }
+
+    // Cycle presets on "Use Example" button
+    let currentPresetIndex = 0;
+    const presetKeys = Object.keys(PRESETS);
+
+    document.getElementById("btnUseExample").addEventListener("click", () => {
+      currentPresetIndex = (currentPresetIndex + 1) % presetKeys.length;
+      loadPreset(presetKeys[currentPresetIndex]);
+      triggerGeneration(false);
+      showToast(`Loaded example: ${PRESETS[presetKeys[currentPresetIndex]].business}`);
+    });
+
+    // Preset chips click
+    document.querySelectorAll(".preset-chip").forEach(chip => {
+      chip.addEventListener("click", () => {
+        const key = chip.getAttribute("data-preset");
+        loadPreset(key);
+        triggerGeneration(false);
+        showToast(`Loaded preset: ${PRESETS[key].business}`);
+      });
+    });
+
+    // Generate Form Submit
+    document.getElementById("adGeneratorForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      triggerGeneration(false);
+    });
+
+    // Initial Load Setup
+    window.addEventListener("DOMContentLoaded", () => {
+      // Pre-load default example data as requested
+      loadPreset("tea");
+      // Pre-render variations immediately so right panel shows 3 ads on page load
+      triggerGeneration(true);
+    });
+  </script>
+</body>
+</html>

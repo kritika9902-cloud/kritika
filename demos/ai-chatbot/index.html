@@ -1,0 +1,1775 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="BrewBot — a customer service chatbot prototype for a fictional café, using scripted keyword-based replies. Built by Kritika Sapkota.">
+  <title>BrewBot Prototype | Customer Assistant Demo by Kritika Sapkota</title>
+
+  <!-- Google Fonts: DM Sans & Fraunces -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,400&display=swap" rel="stylesheet">
+
+  <style>
+    /* ========================================================
+       VARIABLES & DESIGN TOKENS (Matching Portfolio Theme)
+       ======================================================== */
+    :root {
+      --bg-deep: #060d18;
+      --bg-surface: #0c1525;
+      --bg-card: #111d30;
+      --bg-card-hover: #15243b;
+      --bg-card-soft: rgba(17, 29, 48, 0.7);
+
+      --blue-primary: #2b7de9;
+      --blue-bright: #4a9eff;
+      --blue-dark: #1a4a8a;
+      --blue-glow: rgba(43, 125, 233, 0.35);
+      --blue-subtle: rgba(43, 125, 233, 0.1);
+      --blue-gradient: linear-gradient(135deg, #2b7de9 0%, #1757be 100%);
+      --blue-glow-gradient: radial-gradient(circle at 50% 50%, rgba(43, 125, 233, 0.15) 0%, transparent 70%);
+
+      --text-primary: #f0f4fa;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+
+      --border-subtle: rgba(148, 163, 184, 0.12);
+      --border-hover: rgba(74, 158, 255, 0.3);
+      --border-bright: rgba(74, 158, 255, 0.45);
+
+      --status-online: #10b981;
+      --status-online-glow: rgba(16, 185, 129, 0.4);
+
+      --font-body: 'DM Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-display: 'Fraunces', Georgia, serif;
+
+      --radius-sm: 8px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+      --radius-full: 9999px;
+
+      --shadow-card: 0 10px 30px -10px rgba(0, 0, 0, 0.5), 0 0 40px -15px var(--blue-glow);
+      --shadow-bubble: 0 4px 14px rgba(0, 0, 0, 0.25);
+      --transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    
+    /* Creator name badge in banner */
+    .creator-photo-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.55rem;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 9999px;
+      padding: 0.3rem 0.85rem;
+    }
+    .creator-photo-badge span {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #e2e8f0;
+    }
+    /* Reset & Base */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: var(--font-body);
+      background-color: var(--bg-deep);
+      color: var(--text-primary);
+      line-height: 1.6;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+      background-image: 
+        radial-gradient(circle at 10% 20%, rgba(43, 125, 233, 0.08) 0%, transparent 45%),
+        radial-gradient(circle at 90% 70%, rgba(74, 158, 255, 0.06) 0%, transparent 45%);
+      background-attachment: fixed;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+      transition: var(--transition);
+    }
+
+    button {
+      font-family: inherit;
+      border: none;
+      background: none;
+      cursor: pointer;
+    }
+
+    .container {
+      width: min(1200px, 92vw);
+      margin-inline: auto;
+    }
+
+    /* Ambient background grid */
+    .bg-grid {
+      position: fixed;
+      inset: 0;
+      background-image: linear-gradient(to right, rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+                        linear-gradient(to bottom, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+      background-size: 40px 40px;
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    /* ========================================================
+       1. TOP BANNER
+       ======================================================== */
+    .top-banner {
+      background: rgba(6, 13, 24, 0.85);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-subtle);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      padding: 0.75rem 0;
+    }
+
+    .banner-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      font-size: 0.9rem;
+    }
+
+    .banner-left {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      color: var(--blue-bright);
+      font-weight: 500;
+      padding: 0.35rem 0.85rem;
+      border-radius: var(--radius-full);
+      background: var(--blue-subtle);
+      border: 1px solid rgba(74, 158, 255, 0.2);
+    }
+
+    .back-link:hover {
+      background: rgba(43, 125, 233, 0.2);
+      border-color: var(--blue-bright);
+      transform: translateX(-2px);
+      color: #fff;
+    }
+
+    .banner-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      color: var(--text-secondary);
+      font-size: 0.85rem;
+    }
+
+    .banner-badge .creator-badge {
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    .live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.2rem 0.65rem;
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      border-radius: var(--radius-full);
+      color: #34d399;
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .live-pill__dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--status-online);
+      box-shadow: 0 0 8px var(--status-online);
+      animation: pulse 2s infinite;
+    }
+
+    /* ========================================================
+       2. PAGE HEADER
+       ======================================================== */
+    .page-header {
+      padding: 2.25rem 0 1.75rem;
+      text-align: center;
+    }
+
+    .header-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.35rem 0.9rem;
+      background: rgba(43, 125, 233, 0.1);
+      border: 1px solid rgba(74, 158, 255, 0.25);
+      border-radius: var(--radius-full);
+      color: var(--blue-bright);
+      font-size: 0.825rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin-bottom: 0.85rem;
+    }
+
+    .page-title {
+      font-size: clamp(1.85rem, 4vw, 2.75rem);
+      font-weight: 700;
+      line-height: 1.2;
+      margin-bottom: 0.65rem;
+      letter-spacing: -0.02em;
+    }
+
+    .page-title .accent-text {
+      background: linear-gradient(135deg, #ffffff 30%, var(--blue-bright) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .page-subtitle {
+      font-size: clamp(1rem, 2vw, 1.15rem);
+      color: var(--text-secondary);
+      max-width: 680px;
+      margin-inline: auto;
+      font-weight: 400;
+    }
+
+    /* ========================================================
+       3. SPLIT LAYOUT (Desktop: 50/50, Mobile: Stacked, Chatbot First)
+       ======================================================== */
+    .split-layout {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2.25rem;
+      align-items: start;
+      margin-bottom: 3.5rem;
+    }
+
+    /* ========================================================
+       LEFT PANEL — PRODUCT EXPLAINER
+       ======================================================== */
+    .left-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 1.75rem;
+    }
+
+    .explainer-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 2rem;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .explainer-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--blue-bright), transparent);
+    }
+
+    .panel-heading {
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin-bottom: 0.85rem;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .panel-heading .heading-icon {
+      color: var(--blue-bright);
+    }
+
+    .explainer-desc {
+      color: var(--text-secondary);
+      font-size: 0.98rem;
+      line-height: 1.7;
+      margin-bottom: 1.5rem;
+    }
+
+    /* Feature list */
+    .section-subtitle {
+      font-size: 1.15rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .feature-list {
+      list-style: none;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.75rem;
+      margin-bottom: 2rem;
+    }
+
+    .feature-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.85rem;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 0.85rem 1rem;
+      transition: var(--transition);
+    }
+
+    .feature-item:hover {
+      background: var(--bg-card-hover);
+      border-color: var(--border-hover);
+      transform: translateX(4px);
+    }
+
+    .feature-check {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: rgba(16, 185, 129, 0.15);
+      color: #34d399;
+      font-size: 0.8rem;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .feature-text {
+      color: var(--text-primary);
+      font-size: 0.925rem;
+      font-weight: 500;
+    }
+
+    /* How it works */
+    .how-it-works-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+      margin-bottom: 2rem;
+    }
+
+    .step-card {
+      display: flex;
+      gap: 1rem;
+      align-items: flex-start;
+      background: rgba(17, 29, 48, 0.4);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 1rem 1.15rem;
+      position: relative;
+      transition: var(--transition);
+    }
+
+    .step-card:hover {
+      border-color: var(--border-hover);
+      background: rgba(17, 29, 48, 0.7);
+    }
+
+    .step-num {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--blue-subtle);
+      border: 1px solid rgba(74, 158, 255, 0.3);
+      color: var(--blue-bright);
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 0.9rem;
+    }
+
+    .step-content strong {
+      display: block;
+      color: #fff;
+      font-size: 0.95rem;
+      margin-bottom: 0.2rem;
+    }
+
+    .step-content p {
+      color: var(--text-secondary);
+      font-size: 0.875rem;
+      line-height: 1.5;
+    }
+
+    /* Metrics Box */
+    .metrics-box {
+      background: linear-gradient(145deg, #0d1a2d 0%, #09121f 100%);
+      border: 1px solid rgba(74, 158, 255, 0.2);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem;
+      margin-bottom: 1.75rem;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    }
+
+    .metrics-header {
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--blue-bright);
+      font-weight: 700;
+      margin-bottom: 1.15rem;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1rem;
+    }
+
+    .metric-card {
+      background: rgba(6, 13, 24, 0.6);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 1rem;
+    }
+
+    .metric-value {
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 0.25rem;
+      display: flex;
+      align-items: baseline;
+      gap: 0.35rem;
+    }
+
+    .metric-value .highlight {
+      color: var(--blue-bright);
+    }
+
+    .metric-label {
+      color: var(--text-secondary);
+      font-size: 0.8rem;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    /* CTA Button */
+    .cta-card {
+      background: linear-gradient(135deg, rgba(43, 125, 233, 0.15) 0%, rgba(12, 21, 37, 0.8) 100%);
+      border: 1px solid rgba(74, 158, 255, 0.3);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      text-align: center;
+      align-items: center;
+    }
+
+    .cta-text {
+      color: var(--text-primary);
+      font-size: 1.05rem;
+      font-weight: 600;
+    }
+
+    .cta-subtext {
+      color: var(--text-secondary);
+      font-size: 0.85rem;
+      margin-top: -0.5rem;
+    }
+
+    .btn-cta {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.65rem;
+      width: 100%;
+      max-width: 320px;
+      padding: 0.95rem 1.5rem;
+      background: var(--blue-gradient);
+      color: #fff;
+      font-weight: 600;
+      font-size: 0.95rem;
+      border-radius: var(--radius-full);
+      box-shadow: 0 4px 20px var(--blue-glow);
+      transition: var(--transition);
+    }
+
+    .btn-cta:hover {
+      box-shadow: 0 6px 28px rgba(43, 125, 233, 0.55);
+      transform: translateY(-2px);
+      filter: brightness(1.1);
+    }
+
+    .btn-cta svg {
+      transition: transform 0.2s ease;
+    }
+
+    .btn-cta:hover svg {
+      transform: translateX(4px);
+    }
+
+    /* ========================================================
+       RIGHT PANEL — LIVE CHATBOT
+       ======================================================== */
+    .right-panel {
+      position: sticky;
+      top: 5rem;
+    }
+
+    .chat-window {
+      background: var(--bg-surface);
+      border: 1px solid rgba(74, 158, 255, 0.25);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      height: 680px;
+      max-height: 85vh;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* Chat Header */
+    .chat-header {
+      background: #091322;
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 1rem 1.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-shrink: 0;
+    }
+
+    .chat-identity {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+    }
+
+    .bot-avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #2b7de9, #1a4a8a);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.4rem;
+      box-shadow: 0 0 16px rgba(43, 125, 233, 0.4);
+      border: 2px solid rgba(255, 255, 255, 0.15);
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .avatar-status-dot {
+      position: absolute;
+      bottom: 0;
+      right: 0;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--status-online);
+      border: 2px solid var(--bg-surface);
+      box-shadow: 0 0 8px var(--status-online);
+    }
+
+    .chat-meta {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .chat-title-row {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .chat-name {
+      font-weight: 700;
+      font-size: 1.05rem;
+      color: #fff;
+    }
+
+    .ai-badge {
+      font-size: 0.65rem;
+      font-weight: 700;
+      background: rgba(74, 158, 255, 0.2);
+      color: var(--blue-bright);
+      padding: 0.15rem 0.45rem;
+      border-radius: var(--radius-full);
+      border: 1px solid rgba(74, 158, 255, 0.35);
+      letter-spacing: 0.05em;
+    }
+
+    .chat-subtitle {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .status-text {
+      color: #34d399;
+      font-weight: 500;
+    }
+
+    .chat-header-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .icon-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-secondary);
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border-subtle);
+      transition: var(--transition);
+      font-size: 0.85rem;
+    }
+
+    .icon-btn:hover {
+      color: #fff;
+      background: rgba(255, 255, 255, 0.1);
+      border-color: var(--border-hover);
+    }
+
+    .icon-btn.active {
+      color: var(--blue-bright);
+      background: var(--blue-subtle);
+      border-color: rgba(74, 158, 255, 0.3);
+    }
+
+    /* Chat Messages Area */
+    .chat-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.15rem;
+      scroll-behavior: smooth;
+    }
+
+    /* Custom scrollbar */
+    .chat-messages::-webkit-scrollbar {
+      width: 6px;
+    }
+    .chat-messages::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .chat-messages::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.2);
+      border-radius: 10px;
+    }
+    .chat-messages::-webkit-scrollbar-thumb:hover {
+      background: rgba(148, 163, 184, 0.4);
+    }
+
+    .msg-group {
+      display: flex;
+      flex-direction: column;
+      max-width: 86%;
+      animation: messageIn 0.25s ease-out forwards;
+    }
+
+    @keyframes messageIn {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .msg-group.bot {
+      align-self: flex-start;
+    }
+
+    .msg-group.user {
+      align-self: flex-end;
+    }
+
+    .msg-bubble {
+      padding: 0.85rem 1.15rem;
+      font-size: 0.93rem;
+      line-height: 1.55;
+      word-break: break-word;
+      box-shadow: var(--shadow-bubble);
+      position: relative;
+    }
+
+    .msg-group.bot .msg-bubble {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      border-radius: 18px 18px 18px 4px;
+    }
+
+    .msg-group.user .msg-bubble {
+      background: var(--blue-gradient);
+      color: #ffffff;
+      border-radius: 18px 18px 4px 18px;
+    }
+
+    /* Markdown & list formatting inside bot messages */
+    .msg-bubble p {
+      margin-bottom: 0.5rem;
+    }
+    .msg-bubble p:last-child {
+      margin-bottom: 0;
+    }
+    .msg-bubble strong {
+      color: #fff;
+      font-weight: 600;
+    }
+    .msg-bubble ul {
+      margin: 0.4rem 0 0.5rem 1.25rem;
+      padding: 0;
+    }
+    .msg-bubble li {
+      margin-bottom: 0.35rem;
+    }
+
+    .msg-time {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      margin-top: 0.35rem;
+      padding: 0 0.25rem;
+    }
+
+    .msg-group.user .msg-time {
+      text-align: right;
+    }
+
+    .msg-group.bot .msg-time {
+      text-align: left;
+    }
+
+    /* Quick Reply Chips */
+    .quick-replies-container {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      margin-top: -0.25rem;
+      animation: messageIn 0.3s ease-out forwards;
+    }
+
+    .quick-replies-label {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      font-weight: 600;
+      margin-left: 0.25rem;
+    }
+
+    .quick-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .chip-btn {
+      background: rgba(43, 125, 233, 0.12);
+      border: 1px solid rgba(74, 158, 255, 0.35);
+      color: #dbeafe;
+      padding: 0.45rem 0.85rem;
+      border-radius: var(--radius-full);
+      font-size: 0.825rem;
+      font-weight: 500;
+      transition: var(--transition);
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .chip-btn:hover {
+      background: var(--blue-primary);
+      color: #fff;
+      border-color: var(--blue-bright);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(43, 125, 233, 0.3);
+    }
+
+    /* Typing indicator */
+    .typing-indicator {
+      display: none;
+      align-self: flex-start;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 18px 18px 18px 4px;
+      padding: 0.75rem 1rem;
+      gap: 5px;
+      align-items: center;
+      box-shadow: var(--shadow-bubble);
+    }
+
+    .typing-indicator.visible {
+      display: flex;
+    }
+
+    .typing-dot {
+      width: 7px;
+      height: 7px;
+      background: var(--blue-bright);
+      border-radius: 50%;
+      opacity: 0.4;
+      animation: typingPulse 1.4s infinite ease-in-out;
+    }
+
+    .typing-dot:nth-child(1) { animation-delay: 0s; }
+    .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+    .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+
+    @keyframes typingPulse {
+      0%, 60%, 100% {
+        transform: translateY(0);
+        opacity: 0.4;
+      }
+      30% {
+        transform: translateY(-5px);
+        opacity: 1;
+      }
+    }
+
+    /* Input Bar */
+    .chat-input-area {
+      background: #091322;
+      border-top: 1px solid var(--border-subtle);
+      padding: 0.85rem 1.15rem;
+      flex-shrink: 0;
+    }
+
+    .chat-form {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      background: var(--bg-deep);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-full);
+      padding: 0.35rem 0.45rem 0.35rem 1.15rem;
+      transition: var(--transition);
+    }
+
+    .chat-form:focus-within {
+      border-color: var(--blue-bright);
+      box-shadow: 0 0 15px rgba(43, 125, 233, 0.25);
+    }
+
+    .chat-input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 0.925rem;
+    }
+
+    .chat-input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .send-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: var(--blue-gradient);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: var(--transition);
+      box-shadow: 0 2px 10px var(--blue-glow);
+    }
+
+    .send-btn:hover:not(:disabled) {
+      transform: scale(1.06);
+      filter: brightness(1.1);
+    }
+
+    .send-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      filter: grayscale(0.5);
+    }
+
+    .send-btn svg {
+      width: 17px;
+      height: 17px;
+      transform: translateX(1px);
+    }
+
+    .input-hint {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      margin-top: 0.45rem;
+      padding: 0 0.5rem;
+    }
+
+    .demo-prompts-tray {
+      margin-top: 1rem;
+      background: rgba(17, 29, 48, 0.35);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 0.85rem 1rem;
+    }
+
+    .prompts-tray-header {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 0.6rem;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .prompts-cloud {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+    }
+
+    .prompt-pill {
+      font-size: 0.78rem;
+      padding: 0.25rem 0.65rem;
+      border-radius: var(--radius-full);
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .prompt-pill:hover {
+      background: var(--blue-subtle);
+      border-color: rgba(74, 158, 255, 0.4);
+      color: #fff;
+    }
+
+    /* ========================================================
+       5. FOOTER
+       ======================================================== */
+    .demo-footer {
+      margin-top: auto;
+      background: #040911;
+      border-top: 1px solid var(--border-subtle);
+      padding: 1.75rem 0;
+      text-align: center;
+    }
+
+    .footer-content {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+    }
+
+    .footer-credit {
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    .footer-links {
+      display: flex;
+      align-items: center;
+      gap: 1.25rem;
+      font-size: 0.825rem;
+      color: var(--text-muted);
+    }
+
+    .footer-links a:hover {
+      color: var(--blue-bright);
+    }
+
+    /* ========================================================
+       RESPONSIVE BREAKPOINTS
+       ======================================================== */
+    @media (max-width: 991px) {
+      .split-layout {
+        grid-template-columns: 1fr;
+        gap: 2rem;
+      }
+
+      /* Stacked mobile: CHATBOT FIRST on mobile */
+      .right-panel {
+        order: 1;
+        position: static;
+      }
+
+      .left-panel {
+        order: 2;
+      }
+
+      .chat-window {
+        height: 600px;
+        max-height: 80vh;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .container {
+        width: 94vw;
+      }
+
+      .top-banner {
+        padding: 0.6rem 0;
+      }
+
+      .banner-inner {
+        font-size: 0.825rem;
+      }
+
+      .page-header {
+        padding: 1.5rem 0 1.25rem;
+      }
+
+      .metrics-grid {
+        grid-template-columns: 1fr;
+        gap: 0.75rem;
+      }
+
+      .explainer-card {
+        padding: 1.35rem;
+      }
+
+      .chat-window {
+        height: 560px;
+      }
+
+      .chat-header {
+        padding: 0.75rem 1rem;
+      }
+
+      .msg-group {
+        max-width: 92%;
+      }
+    }
+
+    @keyframes pulse {
+      0% {
+        box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7);
+      }
+      70% {
+        box-shadow: 0 0 0 7px rgba(16, 185, 129, 0);
+      }
+      100% {
+        box-shadow: 0 0 0 0 rgba(16, 185, 129, 0);
+      }
+    }
+  
+  </style>
+</head>
+<body>
+
+  <!-- Ambient Grid Background -->
+  <div class="bg-grid" aria-hidden="true"></div>
+
+  <!-- 1. TOP BANNER -->
+  <header class="top-banner">
+    <div class="banner-inner container">
+      <div class="banner-left">
+        <a href="../../index.html" class="back-link">
+          <span>←</span> Back to Portfolio
+        </a>
+      </div>
+      <div class="banner-badge">
+        <span class="live-pill">
+          <span class="live-pill__dot"></span> Interactive Prototype
+        </span>
+        <span style="opacity: 0.4;">|</span>
+        <div class="creator-photo-badge">
+          <span>Kritika Sapkota</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- 2. PAGE HEADER -->
+  <section class="page-header container">
+    <div class="header-tag">
+      <span>⚡</span> Customer Assistant Prototype
+    </div>
+    <h1 class="page-title">
+      Customer Assistant — <span class="accent-text">BrewBot</span>
+    </h1>
+    <p class="page-subtitle">
+      A working chatbot prototype for a fictional café. It answers from scripted, keyword-based replies written from Himalayan Brew's menu and FAQs.
+    </p>
+  </section>
+
+  <!-- 3. SPLIT LAYOUT -->
+  <main class="container">
+    <div class="split-layout">
+
+      <!-- ==============================================
+           LEFT PANEL: PRODUCT EXPLAINER
+           ============================================== -->
+      <section class="left-panel">
+        
+        <div class="explainer-card">
+          <h2 class="panel-heading">
+            <span class="heading-icon">✦</span> What is a customer assistant?
+          </h2>
+          <p class="explainer-desc">
+            A customer assistant answers the questions a business hears every day, so staff can focus on the customers in front of them. This prototype recognises keywords in your message and replies with prepared answers about the café&#39;s menu, hours, location, and table requests. A client version would connect to an AI model and the business&#39;s own information, and hand unclear requests to a person.
+          </p>
+
+          <!-- Feature List -->
+          <h3 class="section-subtitle">✅ What BrewBot Can Do</h3>
+          <ul class="feature-list">
+            <li class="feature-item">
+              <span class="feature-check">✓</span>
+              <span class="feature-text">Answer menu and pricing questions</span>
+            </li>
+            <li class="feature-item">
+              <span class="feature-check">✓</span>
+              <span class="feature-text">Take table reservation requests</span>
+            </li>
+            <li class="feature-item">
+              <span class="feature-check">✓</span>
+              <span class="feature-text">Share opening hours, location & directions</span>
+            </li>
+            <li class="feature-item">
+              <span class="feature-check">✓</span>
+              <span class="feature-text">Answer common questions</span>
+            </li>
+            <li class="feature-item">
+              <span class="feature-check">✓</span>
+              <span class="feature-text">Point complex questions to a person</span>
+            </li>
+            <li class="feature-item">
+              <span class="feature-check">✓</span>
+              <span class="feature-text">Collect customer feedback</span>
+            </li>
+          </ul>
+
+          <!-- How It Works -->
+          <h3 class="section-subtitle">How it works</h3>
+          <ol class="how-it-works-list">
+            <li class="step-card">
+              <div class="step-num">1</div>
+              <div class="step-content">
+                <strong>🧠 Built from your business info</strong>
+                <p>Your menu, prices, FAQs, hours, and policies become the answers it gives. In this prototype they are written as scripted replies.</p>
+              </div>
+            </li>
+            <li class="step-card">
+              <div class="step-num">2</div>
+              <div class="step-content">
+                <strong>💬 Could run on your website or WhatsApp</strong>
+                <p>A client version could run on your website or, with extra setup, on WhatsApp Business. This prototype runs only on this page.</p>
+              </div>
+            </li>
+            <li class="step-card">
+              <div class="step-num">3</div>
+              <div class="step-content">
+                <strong>📊 Could save conversations for review</strong>
+                <p>A client version could save conversations so you can see common questions and requests. This prototype doesn&#39;t store anything.</p>
+              </div>
+            </li>
+          </ol>
+
+          <!-- Metrics Box -->
+          <div class="metrics-box">
+            <div class="metrics-header">
+              <span>📈 Prototype at a Glance</span>
+            </div>
+            <div class="metrics-grid">
+              <div class="metric-card">
+                <div class="metric-value">&lt; 1 <span class="highlight">sec</span></div>
+                <div class="metric-label">Reply Time in This Demo</div>
+              </div>
+              <div class="metric-card">
+                <div class="metric-value">Rule <span class="highlight">Based</span></div>
+                <div class="metric-label">Keyword-Matched Replies</div>
+              </div>
+              <div class="metric-card">
+                <div class="metric-value">EN + <span class="highlight">NP</span></div>
+                <div class="metric-label">English &amp; Nepali Greetings</div>
+              </div>
+              <div class="metric-card">
+                <div class="metric-value">0 <span class="highlight">Servers</span></div>
+                <div class="metric-label">Runs in Your Browser</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- CTA at bottom of left panel -->
+          <div class="cta-card">
+            <p class="cta-text">Want this for your business?</p>
+            <p class="cta-subtext">Custom AI chatbots, automations, and employee workflows tailored for your operations.</p>
+            <a href="../../index.html#contact" class="btn-cta">
+              <span>Let's Build Yours</span>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+                <polyline points="12 5 19 12 12 19"></polyline>
+              </svg>
+            </a>
+          </div>
+
+        </div>
+
+      </section>
+
+      <!-- ==============================================
+           RIGHT PANEL: LIVE CHATBOT
+           ============================================== -->
+      <section class="right-panel">
+        
+        <div class="chat-window" id="chatWindow" role="region" aria-label="BrewBot Live Chat Window">
+          
+          <!-- Chat Header Bar -->
+          <div class="chat-header">
+            <div class="chat-identity">
+              <div class="bot-avatar" aria-hidden="true">
+                ☕
+                <span class="avatar-status-dot" title="Online"></span>
+              </div>
+              <div class="chat-meta">
+                <div class="chat-title-row">
+                  <span class="chat-name">BrewBot</span>
+                  <span class="ai-badge">DEMO ASSISTANT</span>
+                </div>
+                <div class="chat-subtitle">
+                  <span class="status-text">● Online</span>
+                  <span>· Himalayan Brew Assistant</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="chat-header-actions">
+              <button class="icon-btn" id="soundToggleBtn" title="Toggle audio chime" aria-label="Toggle sound">
+                <svg id="soundIcon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                  <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                </svg>
+              </button>
+              <button class="icon-btn" id="restartBtn" title="Restart conversation" aria-label="Reset chat">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="1 4 1 10 7 10"></polyline>
+                  <polyline points="23 20 23 14 17 14"></polyline>
+                  <path d="M20.49 9A9 9 0 0 0 5.64 5.64L1 10m22 4l-4.64 4.36A9 9 0 0 1 3.51 15"></path>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- Messages Area -->
+          <div class="chat-messages" id="chatMessages" role="log" aria-live="polite">
+            <!-- Dynamic messages will be inserted here -->
+            
+            <!-- Typing Indicator (Bot typing) -->
+            <div class="typing-indicator" id="typingIndicator" aria-hidden="true">
+              <div class="typing-dot"></div>
+              <div class="typing-dot"></div>
+              <div class="typing-dot"></div>
+            </div>
+          </div>
+
+          <!-- Input Bar -->
+          <div class="chat-input-area">
+            <form class="chat-form" id="chatForm" autocomplete="off">
+              <input 
+                type="text" 
+                id="userInput" 
+                class="chat-input" 
+                placeholder="Ask about menu, hours, book a table..." 
+                aria-label="Your message to BrewBot"
+                maxlength="400"
+              />
+              <button type="submit" class="send-btn" id="sendBtn" aria-label="Send message">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="22" y1="2" x2="11" y2="13"></line>
+                  <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                </svg>
+              </button>
+            </form>
+            <div class="input-hint">
+              <span>Himalayan Brew • 14 Thamel Marg</span>
+              <span>Press <strong>Enter ↵</strong> to send</span>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Interactive Quick Test Prompts -->
+        <div class="demo-prompts-tray">
+          <div class="prompts-tray-header">
+            <span>💡 Click to test quick scenarios:</span>
+          </div>
+          <div class="prompts-cloud">
+            <button type="button" class="prompt-pill" data-prompt="What coffee and food do you serve?">☕ Full Menu & Prices</button>
+            <button type="button" class="prompt-pill" data-prompt="What are your opening hours this week?">🕐 Opening Hours</button>
+            <button type="button" class="prompt-pill" data-prompt="Where is your cafe located in Kathmandu?">📍 Thamel Location</button>
+            <button type="button" class="prompt-pill" data-prompt="I'd like to book a table for 4 tomorrow at 6 PM">📅 Book a Table</button>
+            <button type="button" class="prompt-pill" data-prompt="Do you have any discounts or happy hour?">🎉 Offers & Deals</button>
+            <button type="button" class="prompt-pill" data-prompt="What is your WiFi password?">📶 WiFi Access</button>
+            <button type="button" class="prompt-pill" data-prompt="My coffee was cold and took too long">⚠️ Customer Complaint</button>
+            <button type="button" class="prompt-pill" data-prompt="नमस्ते, तपाईंको क्याफे कहाँ छ?">🇳🇵 Nepali Query</button>
+          </div>
+        </div>
+
+      </section>
+
+    </div>
+  </main>
+
+  <!-- 4. FOOTER -->
+  <footer class="demo-footer">
+    <div class="container footer-content">
+      <p>
+        BrewBot Demo — <span class="footer-credit">Built by Kritika Sapkota</span> | Scripted prototype. A client version would use an AI model with your business information.
+      </p>
+      <div class="footer-links">
+        <a href="../../index.html">← Return to Portfolio</a>
+        <span>•</span>
+        <a href="../../index.html#projects">All Projects</a>
+        <span>•</span>
+        <a href="../../index.html#contact">Get in Touch</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ========================================================
+       CHATBOT JAVASCRIPT LOGIC
+       ======================================================== -->
+  <script>
+    (function() {
+      'use strict';
+
+      // Elements
+      const chatMessages = document.getElementById('chatMessages');
+      const chatForm = document.getElementById('chatForm');
+      const userInput = document.getElementById('userInput');
+      const sendBtn = document.getElementById('sendBtn');
+      const typingIndicator = document.getElementById('typingIndicator');
+      const restartBtn = document.getElementById('restartBtn');
+      const soundToggleBtn = document.getElementById('soundToggleBtn');
+      const promptPills = document.querySelectorAll('.prompt-pill');
+
+      // State
+      let soundEnabled = true;
+      let isBotThinking = false;
+      let hasUsedQuickChips = false;
+      let reservationState = null; // null | 'awaiting_details'
+      let fallbackIndex = 0;
+
+      // Audio notification chime using Web Audio API (Zero external assets)
+      let audioCtx = null;
+      function playChime(isUser = false) {
+        if (!soundEnabled) return;
+        try {
+          const AudioContext = window.AudioContext || window.webkitAudioContext;
+          if (!AudioContext) return;
+          if (!audioCtx) audioCtx = new AudioContext();
+          if (audioCtx.state === 'suspended') {
+            audioCtx.resume();
+          }
+
+          const now = audioCtx.currentTime;
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+
+          osc.type = 'sine';
+
+          if (isUser) {
+            // High subtle tap
+            osc.frequency.setValueAtTime(480, now);
+            osc.frequency.exponentialRampToValueAtTime(720, now + 0.08);
+            gain.gain.setValueAtTime(0.06, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now);
+            osc.stop(now + 0.08);
+          } else {
+            // Pleasant double chime for bot reply
+            osc.frequency.setValueAtTime(587.33, now); // D5
+            osc.frequency.setValueAtTime(880, now + 0.09); // A5
+            gain.gain.setValueAtTime(0.08, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now);
+            osc.stop(now + 0.25);
+          }
+        } catch (e) {
+          // Audio autoplay policies or restrictions safely ignored
+        }
+      }
+
+      // Format time helper (e.g. 1:45 PM)
+      function getCurrentTimeStr() {
+        const now = new Date();
+        let hours = now.getHours();
+        const minutes = now.getMinutes().toString().padStart(2, '0');
+        const ampm = hours >= 12 ? 'PM' : 'AM';
+        hours = hours % 12;
+        hours = hours ? hours : 12; // 0 becomes 12
+        return `${hours}:${minutes} ${ampm}`;
+      }
+
+      // Convert raw text into styled HTML (Markdown bold, bullet points, linebreaks)
+      function formatMessageContent(text) {
+        // Escape basic HTML characters first
+        let escaped = text
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;');
+
+        // Handle **bold**
+        escaped = escaped.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+
+        // Split by lines to parse bullets and paragraphs
+        const lines = escaped.split('\n');
+        let html = '';
+        let inList = false;
+
+        for (let i = 0; i < lines.length; i++) {
+          const line = lines[i].trim();
+
+          if (!line) {
+            if (inList) {
+              html += '</ul>';
+              inList = false;
+            }
+            continue;
+          }
+
+          if (line.startsWith('• ') || line.startsWith('- ')) {
+            if (!inList) {
+              html += '<ul>';
+              inList = true;
+            }
+            html += `<li>${line.substring(2)}</li>`;
+          } else {
+            if (inList) {
+              html += '</ul>';
+              inList = false;
+            }
+            html += `<p>${line}</p>`;
+          }
+        }
+
+        if (inList) {
+          html += '</ul>';
+        }
+
+        return html;
+      }
+
+      // Append message bubble
+      function appendMessage(sender, text, showChips = false) {
+        const group = document.createElement('div');
+        group.className = `msg-group ${sender}`;
+
+        const bubble = document.createElement('div');
+        bubble.className = 'msg-bubble';
+        bubble.innerHTML = formatMessageContent(text);
+
+        const time = document.createElement('div');
+        time.className = 'msg-time';
+        time.textContent = getCurrentTimeStr();
+
+        group.appendChild(bubble);
+        group.appendChild(time);
+
+        // Insert before typing indicator
+        chatMessages.insertBefore(group, typingIndicator);
+
+        // If quick reply chips are requested (initial greeting)
+        if (showChips && !hasUsedQuickChips) {
+          const chipsContainer = document.createElement('div');
+          chipsContainer.className = 'quick-replies-container';
+          chipsContainer.id = 'initialQuickChips';
+          chipsContainer.innerHTML = `
+            <span class="quick-replies-label">Quick Suggestions:</span>
+            <div class="quick-chips">
+              <button type="button" class="chip-btn" data-query="📋 See Menu">📋 See Menu</button>
+              <button type="button" class="chip-btn" data-query="🕐 Opening Hours">🕐 Opening Hours</button>
+              <button type="button" class="chip-btn" data-query="📍 Location">📍 Location</button>
+              <button type="button" class="chip-btn" data-query="📅 Book a Table">📅 Book a Table</button>
+            </div>
+          `;
+
+          chatMessages.insertBefore(chipsContainer, typingIndicator);
+
+          // Add click listeners to chips
+          const chips = chipsContainer.querySelectorAll('.chip-btn');
+          chips.forEach(chip => {
+            chip.addEventListener('click', function() {
+              const query = this.getAttribute('data-query');
+              handleUserSubmit(query);
+            });
+          });
+        }
+
+        scrollToBottom();
+      }
+
+      // Scroll to bottom helper
+      function scrollToBottom() {
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+      }
+
+      // Show / Hide Typing Indicator
+      function setBotTyping(typing) {
+        isBotThinking = typing;
+        sendBtn.disabled = typing;
+        userInput.disabled = typing;
+
+        if (typing) {
+          typingIndicator.classList.add('visible');
+          chatMessages.appendChild(typingIndicator); // Always keep at bottom
+          scrollToBottom();
+        } else {
+          typingIndicator.classList.remove('visible');
+          userInput.focus();
+        }
+      }
+
+      // KNOWLEDGE BASE & INTENT MATCHING
+      const fallbackResponses = [
+        "That's a great question! For the best answer, please call us at +977 1 4441234 or visit us in Thamel. Is there anything else I can help with?",
+        "Hmm, I'm not sure about that one! 🤔 Let me connect you with our team — call +977 1 4441234 during opening hours.",
+        "I don't have the answer to that just yet, but our café team will be glad to assist! You can reach us at +977 1 4441234 or ask our friendly barista in person. ☕",
+        "Good question! Our seasonal offerings and events update frequently. For custom catering, private gatherings, or special requests, please call us at +977 1 4441234 or visit us at 14 Thamel Marg."
+      ];
+
+      function generateBotResponse(userMsg) {
+        const text = userMsg.toLowerCase().trim();
+
+        // Check if currently waiting for reservation details
+        if (reservationState === 'awaiting_details') {
+          reservationState = null;
+          // Capture user text as details
+          const cleanedDetails = userMsg.replace(/^[-•\d\.\s]+/gm, ' ').replace(/\s+/g, ' ').trim();
+          return `Perfect! I've noted your reservation for "${cleanedDetails}". Our team will confirm via phone within 2 hours. You'll receive a WhatsApp confirmation. Anything else I can help with?`;
+        }
+
+        // 1. GREETINGS (English & Nepali)
+        if (/\b(namaste|namaskar|k\s*cha|kasto\s*cha)\b/i.test(text)) {
+          return "नमस्ते! 🙏 Himalayan Brew मा स्वागत छ! I can help you with our menu, timings, location, and reservations in English or Nepali. हजुरलाई के सहयोग गर्न सक्छु?";
+        }
+
+        if (/^(hi|hello|hey|good\s*morning|good\s*afternoon|good\s*evening|greetings|howdy)\b/i.test(text) || text === 'hi' || text === 'hello') {
+          return "Hello! ☕ Great to chat with you! How can I help you today? You can ask me about our menu, hours, location, or reservations.";
+        }
+
+        // 2. MENU RESPONSES (trigger on: menu, drink, coffee, tea, food, eat, order, price, pricing, chai, latte, cold brew, breakfast)
+        if (/\b(menu|drinks?|coffees?|teas?|chai|food|eat|order|pricing|prices?|cost|items?|latte|pour-over|cold\s*brew|pastr(y|ies)|croissant|toast)\b/i.test(text)) {
+          return "Here's what we offer! ☕\n\n**Drinks:**\n• Himalayan Pour-Over — NPR 350\n• Nepali Masala Chai — NPR 200\n• Specialty Cold Brew — NPR 450\n• Butter Tea Latte — NPR 280\n• Single Origin Espresso — NPR 250\n• Seasonal Bloom Tea — NPR 180\n\n**Food:**\n• Almond Croissant — NPR 280\n• Banana Walnut Bread — NPR 200\n• Avocado Toast — NPR 450\n• Granola Bowl — NPR 320\n\nAnything catch your eye? 😊";
+        }
+
+        // 3. HOURS (trigger: hours, open, close, time, when, timing, schedule)
+        if (/\b(hours?|open(ing)?|clos(e|ing|ed)?|times?|when|timing|schedule)\b/i.test(text)) {
+          return "We're open every day! 🕐\nMonday–Friday: 7:00 AM – 9:00 PM\nSaturday–Sunday: 8:00 AM – 10:00 PM\nWe'd love to see you! ☕";
+        }
+
+        // 4. LOCATION (trigger: where, location, address, find, directions, map, thamel, situated)
+        if (/\b(where|location|address|find|directions?|map|situated|place|thamel|kaha\s*cha|kata\s*ho)\b/i.test(text)) {
+          return "You can find us at: 📍\n14 Thamel Marg, Kathmandu\n(Near Garden of Dreams)\n\nLandmark: Look for our yellow coffee cup sign!\nParking available nearby on Thamel Chowk.";
+        }
+
+        // 5. RESERVATION FLOW (trigger: book, reserve, table, reservation, seat)
+        if (/\b(book(ing)?|reserve|table|reservation|seats?)\b/i.test(text)) {
+          // If the user already provided details in one sentence (e.g. "Table for 4 tomorrow at 6 PM under Kritika")
+          const hasTimeOrGuests = /\b(for\s+\d+|\d+\s*pm|\d+\s*am|people|guests?|tomorrow|tonight|today|\d{1,2}\s*(st|nd|rd|th))\b/i.test(text);
+          if (hasTimeOrGuests && text.length > 20) {
+            reservationState = null;
+            return `Perfect! I've noted your reservation for "${userMsg.trim()}". Our team will confirm via phone within 2 hours. You'll receive a WhatsApp confirmation. Anything else I can help with?`;
+          }
+
+          // Otherwise, start conversational prompt
+          reservationState = 'awaiting_details';
+          return "I'd love to help you reserve a table! 🗓️ Could you share:\n1. Your name\n2. Preferred date and time\n3. Number of guests";
+        }
+
+        // 6. PROMOTIONS (trigger: offer, deal, discount, promo, special, happy hour, vouchers)
+        if (/\b(offers?|deals?|discounts?|promos?|specials?|happy\s*hour|vouchers?|coupons?)\b/i.test(text)) {
+          return "We have some great deals! 🎉\n⭐ Morning Special: 10% off all drinks before 9 AM\n☕ Happy Hour: 3 PM–5 PM — buy one get one 50% off\n📱 Follow us on Instagram @himalayanbrew for flash offers!";
+        }
+
+        // 7. WIFI (trigger: wifi, password, internet, wi-fi)
+        if (/\b(wifi|wi-fi|password|internet|connection)\b/i.test(text)) {
+          return "For WiFi details, just ask our barista when you visit — we share it with our dine-in guests. 😊 See you soon!";
+        }
+
+        // 8. COMPLAINT (trigger: bad, terrible, disappointed, unhappy, complaint, wrong, issue, problem, cold, late, dirty, rude)
+        if (/\b(bad|terrible|disappointed|unhappy|complaint|wrong|issue|problem|cold|late|delay|horrible|awful|rude)\b/i.test(text)) {
+          return "I'm really sorry to hear that! 😔 Your experience matters deeply to us. Please use code BREW10 for 10% off your next visit as our apology. I'll also flag this to our manager right away. Could you share more details so we can improve?";
+        }
+
+        // 9. THANKS (trigger: thank, thanks, appreciate, dhanyabad)
+        if (/\b(thanks?|thank\s*you|thx|appreciate|dhanyabad|dhanyabhad|grateful)\b/i.test(text)) {
+          return "You're so welcome! ☕ Is there anything else I can help with? We can't wait to serve you at Himalayan Brew!";
+        }
+
+        // 10. BYE (trigger: bye, goodbye, see you, later)
+        if (/\b(bye|goodbye|see\s*you|later|cya|goodnight|tata)\b/i.test(text)) {
+          return "See you soon! ☕ Come visit us anytime at Himalayan Brew — we'll have your favorite drink ready. Goodbye! 👋";
+        }
+
+        // 11. DEFAULT FALLBACK (Cycles through 4 responses)
+        const reply = fallbackResponses[fallbackIndex % fallbackResponses.length];
+        fallbackIndex++;
+        return reply;
+      }
+
+      // Handle sending a message
+      function handleUserSubmit(messageText) {
+        if (isBotThinking) return;
+
+        const cleanText = (messageText || userInput.value).trim();
+        if (!cleanText) return;
+
+        // Reset input
+        userInput.value = '';
+
+        // Play user tap sound
+        playChime(true);
+
+        // Append user bubble
+        appendMessage('user', cleanText);
+
+        // Hide quick replies chips after first use
+        if (!hasUsedQuickChips) {
+          hasUsedQuickChips = true;
+          const chipsEl = document.getElementById('initialQuickChips');
+          if (chipsEl) {
+            chipsEl.style.opacity = '0';
+            chipsEl.style.transition = 'opacity 0.3s ease';
+            setTimeout(() => chipsEl.remove(), 300);
+          }
+        }
+
+        // Show typing indicator
+        setBotTyping(true);
+
+        // Calculate dynamic typing delay between 800ms and 1200ms
+        const typingDelay = Math.floor(Math.random() * (1200 - 800 + 1)) + 800;
+
+        setTimeout(() => {
+          const response = generateBotResponse(cleanText);
+          setBotTyping(false);
+          appendMessage('bot', response);
+          playChime(false);
+        }, typingDelay);
+      }
+
+      // Initialize initial conversation
+      function initConversation() {
+        // Clear chat area
+        chatMessages.innerHTML = '';
+        chatMessages.appendChild(typingIndicator);
+        hasUsedQuickChips = false;
+        reservationState = null;
+
+        // Auto-greeting on load (500ms delay)
+        setTimeout(() => {
+          const greeting = "Hello! ☕ I'm BrewBot, Himalayan Brew's virtual assistant. I can help you with our menu, prices, hours, reservations, and more. What can I help you with today?";
+          appendMessage('bot', greeting, true);
+          playChime(false);
+        }, 500);
+      }
+
+      // Event Listeners
+      chatForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        handleUserSubmit();
+      });
+
+      // Restart Button
+      restartBtn.addEventListener('click', () => {
+        initConversation();
+      });
+
+      // Sound Toggle Button
+      soundToggleBtn.addEventListener('click', () => {
+        soundEnabled = !soundEnabled;
+        soundToggleBtn.classList.toggle('active', soundEnabled);
+        soundToggleBtn.title = soundEnabled ? 'Audio chime: ON' : 'Audio chime: MUTED';
+
+        const icon = document.getElementById('soundIcon');
+        if (soundEnabled) {
+          icon.innerHTML = `
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+          `;
+          playChime(false);
+        } else {
+          icon.innerHTML = `
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <line x1="23" y1="9" x2="17" y2="15"></line>
+            <line x1="17" y1="9" x2="23" y2="15"></line>
+          `;
+        }
+      });
+
+      // Quick Scenario pills at bottom of right panel
+      promptPills.forEach(pill => {
+        pill.addEventListener('click', function() {
+          const prompt = this.getAttribute('data-prompt');
+          if (prompt) {
+            handleUserSubmit(prompt);
+          }
+        });
+      });
+
+      // Initialize on DOM load
+      initConversation();
+
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,2603 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Himalayan Brew — a demo website for a fictional Kathmandu café. Built by Kritika Sapkota.">
+  <title>Himalayan Brew ☕ | Specialty Coffee • Kathmandu, Nepal</title>
+  
+  <!-- Google Fonts: DM Sans & Playfair Display -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Playfair+Display:ital,wght@0,400..900;1,400..900&display=swap" rel="stylesheet">
+
+  <style>
+    /* ==========================================================================
+       CSS VARIABLES & RESET
+       ========================================================================== */
+    :root {
+      --bg-deep: #120902;
+      --bg-primary: #1a0f00;
+      --bg-surface: #241607;
+      --bg-surface-elevated: #2e1d0a;
+      --bg-card: #2a1a08;
+      --bg-card-hover: #33200b;
+      
+      --accent: #d4860a;
+      --accent-light: #f59e0b;
+      --accent-hover: #e59312;
+      --accent-glow: rgba(212, 134, 10, 0.35);
+      --accent-subtle: rgba(212, 134, 10, 0.12);
+      
+      --text-primary: #fdf8f2;
+      --text-secondary: #c9b49f;
+      --text-muted: #8f7965;
+      
+      --border-subtle: rgba(212, 134, 10, 0.18);
+      --border-accent: rgba(212, 134, 10, 0.45);
+      
+      --font-body: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-serif: 'Playfair Display', Georgia, serif;
+      
+      --transition-fast: 0.2s ease;
+      --transition-normal: 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+      --radius-sm: 8px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+      --radius-full: 9999px;
+      
+      --container-max: 1200px;
+    }
+
+    
+    /* Creator name badge in banner */
+    .creator-photo-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.55rem;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 9999px;
+      padding: 0.3rem 0.85rem;
+    }
+    .creator-photo-badge span {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #e2e8f0;
+    }
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      color-scheme: dark;
+    }
+
+    body {
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      font-family: var(--font-body);
+      font-size: 16px;
+      line-height: 1.65;
+      overflow-x: hidden;
+      position: relative;
+      background-image: 
+        radial-gradient(circle at 10% 20%, rgba(212, 134, 10, 0.05) 0%, transparent 40%),
+        radial-gradient(circle at 90% 80%, rgba(212, 134, 10, 0.04) 0%, transparent 40%);
+      background-attachment: fixed;
+    }
+
+    /* Selection */
+    ::selection {
+      background: var(--accent);
+      color: #1a0f00;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+      transition: color var(--transition-fast);
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      outline: none;
+      background: none;
+    }
+
+    img, svg {
+      display: block;
+      max-width: 100%;
+    }
+
+    .container {
+      width: 100%;
+      max-width: var(--container-max);
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Section Styling */
+    section {
+      padding: 100px 0;
+      position: relative;
+      scroll-margin-top: 100px;
+    }
+
+    @media (max-width: 768px) {
+      section {
+        padding: 70px 0;
+        scroll-margin-top: 80px;
+      }
+    }
+
+    .section-header {
+      text-align: center;
+      max-width: 680px;
+      margin: 0 auto 60px;
+    }
+
+    .section-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 14px;
+      padding: 6px 14px;
+      background: var(--accent-subtle);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-full);
+    }
+
+    .section-title {
+      font-family: var(--font-serif);
+      font-size: clamp(2.1rem, 4vw, 3.2rem);
+      font-weight: 700;
+      line-height: 1.2;
+      color: var(--text-primary);
+      margin-bottom: 16px;
+    }
+
+    .section-subtitle {
+      color: var(--text-secondary);
+      font-size: 1.05rem;
+      line-height: 1.7;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 14px 28px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      border-radius: var(--radius-full);
+      transition: all var(--transition-normal);
+      cursor: pointer;
+      text-decoration: none;
+    }
+
+    .btn-primary {
+      background-color: var(--accent);
+      color: #1a0f00;
+      box-shadow: 0 4px 18px rgba(212, 134, 10, 0.3);
+    }
+
+    .btn-primary:hover {
+      background-color: var(--accent-light);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(212, 134, 10, 0.45);
+      color: #120902;
+    }
+
+    .btn-outline {
+      background: transparent;
+      color: var(--text-primary);
+      border: 1.5px solid var(--accent);
+    }
+
+    .btn-outline:hover {
+      background: var(--accent-subtle);
+      color: var(--accent-light);
+      border-color: var(--accent-light);
+      transform: translateY(-2px);
+    }
+
+    .btn-sm {
+      padding: 8px 18px;
+      font-size: 0.85rem;
+    }
+
+    /* ==========================================================================
+       1. TOP PORTFOLIO BANNER
+       ========================================================================== */
+    .top-banner {
+      position: sticky;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 38px;
+      background: var(--accent);
+      color: #1a0f00;
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.84rem;
+      font-weight: 600;
+      padding: 0 16px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
+    }
+
+    .top-banner__content {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .top-banner__text {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .top-banner__divider {
+      opacity: 0.4;
+      font-weight: 400;
+    }
+
+    .top-banner__link {
+      color: #1a0f00;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: opacity var(--transition-fast), transform var(--transition-fast);
+    }
+
+    .top-banner__link:hover {
+      opacity: 0.8;
+      transform: translateX(-2px);
+    }
+
+    /* ==========================================================================
+       2. NAVBAR
+       ========================================================================== */
+    .navbar {
+      position: sticky;
+      top: 38px;
+      left: 0;
+      width: 100%;
+      z-index: 999;
+      background: rgba(26, 15, 0, 0.75);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid rgba(212, 134, 10, 0.12);
+      transition: background-color var(--transition-normal), border-color var(--transition-normal), box-shadow var(--transition-normal);
+    }
+
+    .navbar.scrolled {
+      background: rgba(26, 15, 0, 0.96);
+      border-bottom-color: var(--border-accent);
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.5);
+    }
+
+    .navbar__inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 72px;
+    }
+
+    .navbar__logo {
+      font-family: var(--font-serif);
+      font-size: 1.55rem;
+      font-weight: 700;
+      color: #ffffff;
+      letter-spacing: -0.01em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .navbar__logo span.logo-highlight {
+      color: var(--accent);
+    }
+
+    .navbar__logo:hover {
+      color: var(--accent-light);
+    }
+
+    .navbar__links {
+      display: flex;
+      align-items: center;
+      gap: 32px;
+      list-style: none;
+    }
+
+    .navbar__links a {
+      font-size: 0.95rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      position: relative;
+      padding: 6px 0;
+    }
+
+    .navbar__links a::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 0%;
+      height: 2px;
+      background: var(--accent);
+      transition: width var(--transition-fast);
+      border-radius: 2px;
+    }
+
+    .navbar__links a:hover {
+      color: var(--text-primary);
+    }
+
+    .navbar__links a:hover::after {
+      width: 100%;
+    }
+
+    .navbar__cta {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .nav-toggle {
+      display: none;
+      flex-direction: column;
+      justify-content: space-between;
+      width: 28px;
+      height: 20px;
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      padding: 0;
+      z-index: 1001;
+    }
+
+    .nav-toggle span {
+      display: block;
+      width: 100%;
+      height: 2px;
+      background-color: var(--text-primary);
+      border-radius: 2px;
+      transition: all var(--transition-normal);
+    }
+
+    .nav-toggle.open span:nth-child(1) {
+      transform: translateY(9px) rotate(45deg);
+      background-color: var(--accent);
+    }
+
+    .nav-toggle.open span:nth-child(2) {
+      opacity: 0;
+    }
+
+    .nav-toggle.open span:nth-child(3) {
+      transform: translateY(-9px) rotate(-45deg);
+      background-color: var(--accent);
+    }
+
+    /* Mobile drawer */
+    @media (max-width: 900px) {
+      .nav-toggle {
+        display: flex;
+      }
+
+      .navbar__links-wrap {
+        position: fixed;
+        top: 110px;
+        left: 0;
+        width: 100%;
+        background: #1e1102;
+        border-bottom: 1px solid var(--border-accent);
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.7);
+        padding: 30px 24px;
+        transform: translateY(-150%);
+        transition: transform var(--transition-normal);
+        display: flex;
+        flex-direction: column;
+        gap: 24px;
+        z-index: 998;
+      }
+
+      .navbar__links-wrap.open {
+        transform: translateY(0);
+      }
+
+      .navbar__links {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 20px;
+      }
+
+      .navbar__links a {
+        font-size: 1.15rem;
+      }
+
+      .navbar__cta-mobile {
+        display: block;
+        width: 100%;
+        margin-top: 8px;
+      }
+      
+      .navbar__cta-mobile .btn {
+        width: 100%;
+      }
+
+      #desktopOrderBtn {
+        display: none;
+      }
+    }
+
+    .navbar__cta-mobile {
+      display: none;
+    }
+
+    /* ==========================================================================
+       3. HERO SECTION
+       ========================================================================== */
+    .hero {
+      min-height: calc(100vh - 110px);
+      display: flex;
+      align-items: center;
+      position: relative;
+      overflow: hidden;
+      padding: 80px 0 100px;
+    }
+
+    /* Background Orbs */
+    .hero-orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(90px);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .hero-orb-1 {
+      top: 10%;
+      left: -5%;
+      width: 480px;
+      height: 480px;
+      background: radial-gradient(circle, rgba(212, 134, 10, 0.22) 0%, rgba(138, 70, 0, 0.08) 60%, transparent 80%);
+      animation: floatSlow 12s ease-in-out infinite alternate;
+    }
+
+    .hero-orb-2 {
+      bottom: 5%;
+      right: -8%;
+      width: 550px;
+      height: 550px;
+      background: radial-gradient(circle, rgba(245, 158, 11, 0.16) 0%, rgba(90, 45, 0, 0.05) 60%, transparent 80%);
+      animation: floatSlow 14s ease-in-out infinite alternate-reverse;
+    }
+
+    .hero-orb-3 {
+      top: 40%;
+      left: 45%;
+      width: 320px;
+      height: 320px;
+      background: radial-gradient(circle, rgba(212, 134, 10, 0.12) 0%, transparent 70%);
+    }
+
+    @keyframes floatSlow {
+      0% { transform: translateY(0px) scale(1); }
+      100% { transform: translateY(28px) scale(1.08); }
+    }
+
+    .hero__content {
+      position: relative;
+      z-index: 2;
+      max-width: 860px;
+      margin: 0 auto;
+      text-align: center;
+    }
+
+    .hero__badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 20px;
+      background: rgba(212, 134, 10, 0.14);
+      border: 1px solid var(--border-accent);
+      border-radius: var(--radius-full);
+      color: var(--accent-light);
+      font-size: 0.88rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      margin-bottom: 28px;
+      backdrop-filter: blur(8px);
+    }
+
+    .hero__badge-pulse {
+      width: 8px;
+      height: 8px;
+      background: var(--accent);
+      border-radius: 50%;
+      box-shadow: 0 0 10px var(--accent);
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(212, 134, 10, 0.7); }
+      70% { transform: scale(1.1); box-shadow: 0 0 0 8px rgba(212, 134, 10, 0); }
+      100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(212, 134, 10, 0); }
+    }
+
+    .hero__headline {
+      font-family: var(--font-serif);
+      font-size: clamp(2.8rem, 6.2vw, 4.8rem);
+      font-weight: 800;
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+      color: #ffffff;
+      margin-bottom: 24px;
+    }
+
+    .hero__headline em {
+      font-style: italic;
+      color: var(--accent-light);
+      background: linear-gradient(135deg, #fce8c8 20%, #d4860a 80%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero__subheadline {
+      font-size: clamp(1.08rem, 2vw, 1.35rem);
+      color: var(--text-secondary);
+      max-width: 680px;
+      margin: 0 auto 38px;
+      line-height: 1.65;
+      font-weight: 400;
+    }
+
+    .hero__actions {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      flex-wrap: wrap;
+      margin-bottom: 50px;
+    }
+
+    .hero__highlights {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      padding-top: 32px;
+      border-top: 1px solid rgba(212, 134, 10, 0.15);
+      max-width: 780px;
+      margin: 0 auto;
+    }
+
+    @media (max-width: 700px) {
+      .hero__highlights {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 20px 14px;
+      }
+    }
+
+    .highlight-item {
+      text-align: center;
+    }
+
+    .highlight-val {
+      font-family: var(--font-serif);
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: var(--accent-light);
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    .highlight-lbl {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    /* ==========================================================================
+       4. ABOUT / OUR STORY
+       ========================================================================== */
+    .story-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.15fr;
+      gap: 60px;
+      align-items: center;
+    }
+
+    @media (max-width: 960px) {
+      .story-grid {
+        grid-template-columns: 1fr;
+        gap: 40px;
+      }
+    }
+
+    /* Left Image Placeholder */
+    .story-visual {
+      position: relative;
+    }
+
+    .story-card-frame {
+      width: 100%;
+      min-height: 420px;
+      background: radial-gradient(circle at 30% 30%, #3e240c 0%, #221204 70%, #170b02 100%);
+      border: 1px solid var(--border-accent);
+      border-radius: var(--radius-lg);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6), inset 0 0 40px rgba(212, 134, 10, 0.1);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+      padding: 30px;
+      text-align: center;
+    }
+
+    .story-card-frame::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: radial-gradient(circle, rgba(212, 134, 10, 0.1) 0%, transparent 60%);
+      pointer-events: none;
+    }
+
+    /* Coffee Art Graphic in Placeholder */
+    .story-cup-wrapper {
+      position: relative;
+      width: 140px;
+      height: 140px;
+      border-radius: 50%;
+      background: rgba(212, 134, 10, 0.12);
+      border: 2px dashed rgba(212, 134, 10, 0.4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 24px;
+      box-shadow: 0 0 35px rgba(212, 134, 10, 0.25);
+    }
+
+    .story-cup-emoji {
+      font-size: 4rem;
+      filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.4));
+      animation: steamBounce 3s ease-in-out infinite;
+    }
+
+    @keyframes steamBounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-5px); }
+    }
+
+    .story-card-badge {
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+
+    .story-card-title {
+      font-family: var(--font-serif);
+      font-size: 1.35rem;
+      color: var(--text-primary);
+      margin-bottom: 8px;
+    }
+
+    .story-card-sub {
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+      max-width: 280px;
+      line-height: 1.5;
+    }
+
+    .story-floating-badge {
+      position: absolute;
+      bottom: -16px;
+      right: 20px;
+      background: var(--bg-surface-elevated);
+      border: 1px solid var(--accent);
+      padding: 10px 20px;
+      border-radius: var(--radius-md);
+      box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.85rem;
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    .story-floating-badge span {
+      color: var(--accent);
+      font-size: 1.2rem;
+    }
+
+    /* Right Column Content */
+    .story-content {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .story-heading {
+      font-family: var(--font-serif);
+      font-size: clamp(2rem, 3.6vw, 2.8rem);
+      font-weight: 700;
+      line-height: 1.2;
+      color: #ffffff;
+      margin-bottom: 10px;
+    }
+
+    .story-p {
+      color: var(--text-secondary);
+      font-size: 1.05rem;
+      line-height: 1.75;
+    }
+
+    .story-p strong {
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    .story-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-top: 15px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    @media (max-width: 500px) {
+      .story-stats {
+        grid-template-columns: 1fr;
+        gap: 14px;
+      }
+    }
+
+    .story-stat-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 16px;
+      text-align: left;
+    }
+
+    .story-stat-number {
+      font-family: var(--font-serif);
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--accent-light);
+      margin-bottom: 4px;
+    }
+
+    .story-stat-label {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      line-height: 1.3;
+    }
+
+    /* ==========================================================================
+       5. MENU SECTION
+       ========================================================================== */
+    .menu-tabs {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 48px;
+    }
+
+    .menu-tab-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 28px;
+      border-radius: var(--radius-full);
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      transition: all var(--transition-normal);
+      cursor: pointer;
+    }
+
+    .menu-tab-btn:hover {
+      color: var(--text-primary);
+      border-color: var(--border-accent);
+      background: var(--bg-surface-elevated);
+    }
+
+    .menu-tab-btn.active {
+      background: var(--accent);
+      color: #1a0f00;
+      border-color: var(--accent);
+      box-shadow: 0 4px 18px rgba(212, 134, 10, 0.35);
+    }
+
+    /* Menu Grid */
+    .menu-panel {
+      display: none;
+      opacity: 0;
+      transform: translateY(15px);
+      transition: opacity 0.4s ease, transform 0.4s ease;
+    }
+
+    .menu-panel.active {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+      gap: 24px;
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (max-width: 480px) {
+      .menu-panel.active {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Menu Item Card */
+    .menu-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 24px;
+      transition: transform var(--transition-normal), border-color var(--transition-normal), box-shadow var(--transition-normal);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .menu-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 3px;
+      background: linear-gradient(90deg, transparent, var(--accent), transparent);
+      opacity: 0;
+      transition: opacity var(--transition-fast);
+    }
+
+    .menu-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--border-accent);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4), 0 0 15px rgba(212, 134, 10, 0.15);
+      background: var(--bg-card-hover);
+    }
+
+    .menu-card:hover::before {
+      opacity: 1;
+    }
+
+    .menu-card__top {
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
+      margin-bottom: 14px;
+    }
+
+    .menu-card__icon-wrap {
+      width: 52px;
+      height: 52px;
+      border-radius: var(--radius-sm);
+      background: rgba(212, 134, 10, 0.12);
+      border: 1px solid rgba(212, 134, 10, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.7rem;
+      flex-shrink: 0;
+      transition: transform var(--transition-fast);
+    }
+
+    .menu-card:hover .menu-card__icon-wrap {
+      transform: scale(1.08) rotate(3deg);
+    }
+
+    .menu-card__header-info {
+      flex: 1;
+    }
+
+    .menu-card__tag {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+
+    .menu-card__title {
+      font-family: var(--font-serif);
+      font-size: 1.25rem;
+      font-weight: 600;
+      color: #ffffff;
+      line-height: 1.3;
+    }
+
+    .menu-card__desc {
+      color: var(--text-secondary);
+      font-size: 0.92rem;
+      line-height: 1.55;
+      margin-bottom: 20px;
+    }
+
+    .menu-card__footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 16px;
+      border-top: 1px solid rgba(212, 134, 10, 0.12);
+      margin-top: auto;
+    }
+
+    .menu-card__price-wrap {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+    }
+
+    .menu-card__price-npr {
+      font-family: var(--font-serif);
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--accent-light);
+    }
+
+    .menu-card__price-usd {
+      font-size: 0.86rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .menu-card__order-btn {
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 6px 14px;
+      border-radius: var(--radius-full);
+      background: rgba(212, 134, 10, 0.12);
+      border: 1px solid rgba(212, 134, 10, 0.3);
+      color: var(--accent-light);
+      transition: all var(--transition-fast);
+      cursor: pointer;
+    }
+
+    .menu-card__order-btn:hover {
+      background: var(--accent);
+      color: #1a0f00;
+      border-color: var(--accent);
+      transform: scale(1.05);
+    }
+
+    /* ==========================================================================
+       6. WHY US SECTION
+       ========================================================================== */
+    .why-us-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 28px;
+    }
+
+    @media (max-width: 900px) {
+      .why-us-grid {
+        grid-template-columns: 1fr;
+        gap: 24px;
+      }
+    }
+
+    .why-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 36px 30px;
+      position: relative;
+      transition: transform var(--transition-normal), border-color var(--transition-normal), box-shadow var(--transition-normal);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .why-card:hover {
+      transform: translateY(-6px);
+      border-color: var(--border-accent);
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5), 0 0 20px rgba(212, 134, 10, 0.18);
+    }
+
+    .why-card__icon {
+      font-size: 2.8rem;
+      margin-bottom: 22px;
+      display: inline-block;
+      filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.4));
+    }
+
+    .why-card__title {
+      font-family: var(--font-serif);
+      font-size: 1.45rem;
+      font-weight: 700;
+      color: #ffffff;
+      margin-bottom: 8px;
+    }
+
+    .why-card__subtitle {
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 16px;
+    }
+
+    .why-card__text {
+      color: var(--text-secondary);
+      font-size: 0.98rem;
+      line-height: 1.7;
+    }
+
+    /* ==========================================================================
+       7. VISIT US SECTION
+       ========================================================================== */
+    .visit-grid {
+      display: grid;
+      grid-template-columns: 1.05fr 1fr;
+      gap: 40px;
+      align-items: stretch;
+    }
+
+    @media (max-width: 900px) {
+      .visit-grid {
+        grid-template-columns: 1fr;
+        gap: 32px;
+      }
+    }
+
+    .visit-info-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 40px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    @media (max-width: 480px) {
+      .visit-info-card {
+        padding: 24px;
+      }
+    }
+
+    .visit-detail-group {
+      display: flex;
+      flex-direction: column;
+      gap: 26px;
+      margin-bottom: 30px;
+    }
+
+    .visit-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
+    }
+
+    .visit-item__icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: rgba(212, 134, 10, 0.12);
+      border: 1px solid rgba(212, 134, 10, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.25rem;
+      flex-shrink: 0;
+      color: var(--accent);
+    }
+
+    .visit-item__content h4 {
+      font-size: 0.88rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .visit-item__content p {
+      color: var(--text-primary);
+      font-size: 1.02rem;
+      line-height: 1.5;
+    }
+
+    .visit-item__content p.sub {
+      color: var(--text-secondary);
+      font-size: 0.88rem;
+    }
+
+    .visit-item__content a {
+      color: var(--text-primary);
+      text-decoration: none;
+    }
+
+    .visit-item__content a:hover {
+      color: var(--accent-light);
+      text-decoration: underline;
+    }
+
+    .visit-amenities {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 10px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .amenity-chip {
+      font-size: 0.8rem;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-full);
+      padding: 6px 14px;
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Right: Styled Map Placeholder */
+    .map-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.5);
+    }
+
+    .map-preview {
+      flex: 1;
+      min-height: 280px;
+      background: #1c1103;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Abstract Vector Map Grid in Pure CSS / SVG */
+    .map-grid-bg {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0.35;
+      background-image: 
+        radial-gradient(rgba(212, 134, 10, 0.15) 1px, transparent 1px),
+        linear-gradient(to right, rgba(212, 134, 10, 0.08) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(212, 134, 10, 0.08) 1px, transparent 1px);
+      background-size: 24px 24px, 48px 48px, 48px 48px;
+    }
+
+    .map-vector-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    .map-pin-pulse {
+      position: relative;
+      z-index: 5;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      transition: transform var(--transition-fast);
+    }
+
+    .map-pin-pulse:hover {
+      transform: scale(1.08);
+    }
+
+    .pin-circle {
+      width: 58px;
+      height: 58px;
+      background: var(--accent);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.8rem;
+      box-shadow: 0 0 30px var(--accent-glow), 0 8px 16px rgba(0, 0, 0, 0.5);
+      border: 3px solid #ffffff;
+      animation: pinHop 2s ease-in-out infinite;
+    }
+
+    @keyframes pinHop {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
+    }
+
+    .pin-label {
+      background: #180d02;
+      border: 1px solid var(--accent);
+      padding: 6px 14px;
+      border-radius: var(--radius-full);
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #ffffff;
+      white-space: nowrap;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.6);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .pin-coords {
+      font-family: monospace;
+      font-size: 0.72rem;
+      color: var(--accent-light);
+    }
+
+    .map-landmark {
+      position: absolute;
+      padding: 4px 10px;
+      background: rgba(30, 18, 5, 0.85);
+      border: 1px solid rgba(212, 134, 10, 0.2);
+      border-radius: var(--radius-sm);
+      font-size: 0.74rem;
+      color: var(--text-secondary);
+      pointer-events: none;
+    }
+
+    .map-landmark.lm-1 {
+      top: 18%;
+      right: 15%;
+    }
+
+    .map-landmark.lm-2 {
+      bottom: 20%;
+      left: 12%;
+    }
+
+    .map-info-bar {
+      padding: 24px;
+      background: var(--bg-card);
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .map-info-title {
+      font-family: var(--font-serif);
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: #ffffff;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .map-info-desc {
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+      margin-bottom: 16px;
+      line-height: 1.5;
+    }
+
+    /* ==========================================================================
+       8. MODAL & TOAST NOTIFICATION
+       ========================================================================== */
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(10, 5, 0, 0.82);
+      backdrop-filter: blur(8px);
+      z-index: 2000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity var(--transition-normal);
+    }
+
+    .modal-overlay.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal-card {
+      background: #241607;
+      border: 1px solid var(--border-accent);
+      border-radius: var(--radius-lg);
+      width: 100%;
+      max-width: 520px;
+      padding: 34px;
+      position: relative;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.8), 0 0 35px rgba(212, 134, 10, 0.2);
+      transform: scale(0.92) translateY(20px);
+      transition: transform var(--transition-normal);
+    }
+
+    .modal-overlay.open .modal-card {
+      transform: scale(1) translateY(0);
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+      cursor: pointer;
+      transition: all var(--transition-fast);
+      border: none;
+    }
+
+    .modal-close:hover {
+      background: var(--accent);
+      color: #1a0f00;
+    }
+
+    .modal-header {
+      margin-bottom: 24px;
+    }
+
+    .modal-title {
+      font-family: var(--font-serif);
+      font-size: 1.8rem;
+      font-weight: 700;
+      color: #ffffff;
+      margin-bottom: 6px;
+    }
+
+    .modal-subtitle {
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+    }
+
+    .form-group {
+      margin-bottom: 18px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+
+    .form-input, .form-select, .form-textarea {
+      width: 100%;
+      padding: 12px 16px;
+      background: #170d03;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      color: var(--text-primary);
+      font-family: var(--font-body);
+      font-size: 0.95rem;
+      transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+    }
+
+    .form-input:focus, .form-select:focus, .form-textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(212, 134, 10, 0.2);
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    @media (max-width: 480px) {
+      .form-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Toast Notification */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: #2b1a07;
+      border: 1px solid var(--accent);
+      border-radius: var(--radius-md);
+      padding: 16px 22px;
+      box-shadow: 0 15px 40px rgba(0, 0, 0, 0.7), 0 0 20px var(--accent-glow);
+      color: #ffffff;
+      z-index: 3000;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      transform: translateY(120%);
+      opacity: 0;
+      transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.4s ease;
+      max-width: 380px;
+    }
+
+    .toast.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    .toast-icon {
+      font-size: 1.6rem;
+      flex-shrink: 0;
+    }
+
+    .toast-title {
+      font-weight: 700;
+      font-size: 0.92rem;
+      color: var(--accent-light);
+      margin-bottom: 2px;
+    }
+
+    .toast-msg {
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      line-height: 1.4;
+    }
+
+    /* ==========================================================================
+       9. FOOTER
+       ========================================================================== */
+    .footer {
+      background: #110700;
+      border-top: 1px solid rgba(212, 134, 10, 0.18);
+      padding: 80px 0 30px;
+      position: relative;
+    }
+
+    .footer-top {
+      display: grid;
+      grid-template-columns: 1.6fr 1fr 1fr 1.2fr;
+      gap: 40px;
+      margin-bottom: 60px;
+    }
+
+    @media (max-width: 900px) {
+      .footer-top {
+        grid-template-columns: 1fr 1fr;
+        gap: 40px 24px;
+      }
+    }
+
+    @media (max-width: 550px) {
+      .footer-top {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .footer-brand__logo {
+      font-family: var(--font-serif);
+      font-size: 1.8rem;
+      font-weight: 700;
+      color: #ffffff;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .footer-brand__tagline {
+      color: var(--text-secondary);
+      font-size: 0.95rem;
+      line-height: 1.65;
+      max-width: 320px;
+      margin-bottom: 22px;
+    }
+
+    .footer-socials {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .footer-social-link {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-secondary);
+      transition: all var(--transition-fast);
+      font-size: 1.1rem;
+    }
+
+    .footer-social-link:hover {
+      background: var(--accent);
+      color: #1a0f00;
+      border-color: var(--accent);
+      transform: translateY(-3px);
+    }
+
+    .footer-col-title {
+      font-family: var(--font-serif);
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: #ffffff;
+      margin-bottom: 18px;
+      letter-spacing: 0.02em;
+    }
+
+    .footer-nav {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .footer-nav a {
+      color: var(--text-secondary);
+      font-size: 0.92rem;
+      transition: color var(--transition-fast), padding-left var(--transition-fast);
+    }
+
+    .footer-nav a:hover {
+      color: var(--accent-light);
+      padding-left: 4px;
+    }
+
+    .footer-contact-p {
+      color: var(--text-secondary);
+      font-size: 0.92rem;
+      line-height: 1.6;
+      margin-bottom: 10px;
+    }
+
+    .footer-bottom {
+      padding-top: 30px;
+      border-top: 1px solid rgba(212, 134, 10, 0.12);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+
+    .footer-credit {
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    .footer-credit a {
+      color: var(--accent);
+      font-weight: 700;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .footer-credit a:hover {
+      color: var(--accent-light);
+    }
+
+    /* ==========================================================================
+       10. SCROLL REVEAL ANIMATIONS
+       ========================================================================== */
+    .reveal {
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+      will-change: opacity, transform;
+    }
+
+    .reveal.active {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .reveal-delay-1 {
+      transition-delay: 0.15s;
+    }
+
+    .reveal-delay-2 {
+      transition-delay: 0.3s;
+    }
+
+    .reveal-delay-3 {
+      transition-delay: 0.45s;
+    }
+  
+  </style>
+</head>
+<body>
+
+  <!-- ==========================================================================
+       1. TOP BANNER
+       ========================================================================== -->
+  <div class="top-banner" role="banner">
+    <div class="top-banner__content">
+      <div class="creator-photo-badge" style="background:rgba(212,134,10,0.1);border-color:rgba(212,134,10,0.25);">
+        <span>Demo site for a fictional café · Kritika Sapkota</span>
+      </div>
+      <span class="top-banner__divider">|</span>
+      <a href="../../index.html" class="top-banner__link">
+        ← Back to Portfolio
+      </a>
+    </div>
+  </div>
+
+  <!-- ==========================================================================
+       2. STICKY NAVBAR
+       ========================================================================== -->
+  <header class="navbar" id="navbar">
+    <div class="container navbar__inner">
+      <a href="#hero" class="navbar__logo" aria-label="Himalayan Brew Home">
+        Himalayan Brew <span class="logo-highlight">☕</span>
+      </a>
+
+      <!-- Desktop Nav & Mobile Drawer Container -->
+      <div class="navbar__links-wrap" id="navLinksWrap">
+        <ul class="navbar__links">
+          <li><a href="#menu" class="nav-link">Menu</a></li>
+          <li><a href="#story" class="nav-link">Our Story</a></li>
+          <li><a href="#why-us" class="nav-link">Why Us</a></li>
+          <li><a href="#visit" class="nav-link">Visit Us</a></li>
+        </ul>
+        <div class="navbar__cta-mobile">
+          <button class="btn btn-primary open-order-btn" id="mobileOrderBtn">
+            Order Online ☕
+          </button>
+        </div>
+      </div>
+
+      <div class="navbar__cta">
+        <button class="btn btn-primary btn-sm open-order-btn" id="desktopOrderBtn">
+          Order Online
+        </button>
+        <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation menu" aria-expanded="false">
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- ==========================================================================
+         3. HERO SECTION
+         ========================================================================== -->
+    <section class="hero" id="hero">
+      <!-- Gradient Orbs -->
+      <div class="hero-orb hero-orb-1" aria-hidden="true"></div>
+      <div class="hero-orb hero-orb-2" aria-hidden="true"></div>
+      <div class="hero-orb hero-orb-3" aria-hidden="true"></div>
+
+      <div class="container hero__content">
+        <div class="hero__badge reveal">
+          <span class="hero__badge-pulse"></span>
+          <span>SPECIALTY COFFEE ROASTERY • KATHMANDU</span>
+        </div>
+
+        <h1 class="hero__headline reveal reveal-delay-1">
+          From Nepal's <em>Highlands</em><br>to Your Cup
+        </h1>
+
+        <p class="hero__subheadline reveal reveal-delay-2">
+          Specialty coffee sourced from the Himalayan foothills, brewed with care in the heart of Kathmandu.
+        </p>
+
+        <div class="hero__actions reveal reveal-delay-3">
+          <a href="#menu" class="btn btn-primary">
+            Explore Menu
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+              <polyline points="12 5 19 12 12 19"></polyline>
+            </svg>
+          </a>
+          <a href="#visit" class="btn btn-outline">
+            Find Us
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+              <circle cx="12" cy="10" r="3"></circle>
+            </svg>
+          </a>
+        </div>
+
+        <!-- Hero Highlights -->
+        <div class="hero__highlights reveal reveal-delay-3">
+          <div class="highlight-item">
+            <span class="highlight-val">1,650m</span>
+            <span class="highlight-lbl">Harvest Elevation</span>
+          </div>
+          <div class="highlight-item">
+            <span class="highlight-val">Direct Trade</span>
+            <span class="highlight-lbl">Ethical Sourcing</span>
+          </div>
+          <div class="highlight-item">
+            <span class="highlight-val">Small Batch</span>
+            <span class="highlight-lbl">Artisan Roasted</span>
+          </div>
+          <div class="highlight-item">
+            <span class="highlight-val">Thamel</span>
+            <span class="highlight-lbl">Kathmandu, Nepal</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================================================
+         4. ABOUT / OUR STORY SECTION
+         ========================================================================== -->
+    <section class="section" id="story">
+      <div class="container">
+        <div class="story-grid">
+          
+          <!-- Left: Styled Card & Image Placeholder -->
+          <div class="story-visual reveal">
+            <div class="story-card-frame">
+              <div class="story-cup-wrapper">
+                <span class="story-cup-emoji">☕</span>
+              </div>
+              <span class="story-card-badge">Himalayan Micro-Lots</span>
+              <h3 class="story-card-title">Pure Nepali Terroir</h3>
+              <p class="story-card-sub">
+                Hand-picked cherries nurtured by glacial streams and high Himalayan sun.
+              </p>
+            </div>
+            <div class="story-floating-badge">
+              <span>🏔️</span>
+              <div>
+                <strong>Est. 2023</strong> · Kathmandu, Nepal
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Text Content -->
+          <div class="story-content reveal reveal-delay-1">
+            <div>
+              <span class="section-eyebrow">Our Story</span>
+              <h2 class="story-heading">Born from a Love of Mountains & Coffee</h2>
+            </div>
+
+            <p class="story-p">
+              High on the terraced slopes of <strong>Nuwakot and Gulmi</strong>, between 1,400 and 1,800 meters elevation, Nepal’s unique climate produces coffee cherries of extraordinary sweetness and depth. Himalayan Brew was founded with a singular conviction: that the Himalayan foothills harbor some of the world's finest specialty beans, deserving a world-class stage.
+            </p>
+
+            <p class="story-p">
+              We partner directly with over <strong>40 local farming families</strong>, guaranteeing fair compensation well above international commodity rates. Every step of our process honors our ecological heritage — from solar-powered batch roasting to fully biodegradable packaging made from renewable plant fibers.
+            </p>
+
+            <p class="story-p">
+              Nestled in the bustling alleys of Thamel, our café is more than a coffee shop; it is a warm mountain sanctuary for trekkers, local storytellers, creators, and coffee purists alike. We brew with precision, patience, and the boundless hospitality of Nepal.
+            </p>
+
+            <!-- Metrics -->
+            <div class="story-stats">
+              <div class="story-stat-card">
+                <div class="story-stat-number">42+</div>
+                <div class="story-stat-label">Smallholder Farmers Directly Partnered</div>
+              </div>
+              <div class="story-stat-card">
+                <div class="story-stat-number">1,650m</div>
+                <div class="story-stat-label">Average Mountain Growing Elevation</div>
+              </div>
+              <div class="story-stat-card">
+                <div class="story-stat-number">88.5</div>
+                <div class="story-stat-label">Specialty SCA Cup Quality Rating</div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================================================
+         5. MENU SECTION
+         ========================================================================== -->
+    <section class="section" id="menu">
+      <div class="container">
+        <div class="section-header reveal">
+          <span class="section-eyebrow">Specialty Offerings</span>
+          <h2 class="section-title">Our Menu</h2>
+          <p class="section-subtitle">
+            Carefully extracted high-altitude coffees, heritage spiced teas, and oven-fresh artisan kitchen creations.
+          </p>
+        </div>
+
+        <!-- Tab Switcher -->
+        <div class="menu-tabs reveal reveal-delay-1">
+          <button class="menu-tab-btn active" id="tabDrinksBtn" data-target="drinksPanel">
+            ☕ Specialty Drinks
+          </button>
+          <button class="menu-tab-btn" id="tabFoodBtn" data-target="foodPanel">
+            🥐 Artisan Kitchen
+          </button>
+        </div>
+
+        <!-- DRINKS PANEL (Default Active) -->
+        <div class="menu-panel active" id="drinksPanel">
+          
+          <!-- Drink 1 -->
+          <article class="menu-card reveal">
+            <div class="menu-card__top">
+              <div class="menu-card__icon-wrap">☕</div>
+              <div class="menu-card__header-info">
+                <span class="menu-card__tag">Signature Pour-Over</span>
+                <h3 class="menu-card__title">Himalayan Pour-Over</h3>
+              </div>
+            </div>
+            <p class="menu-card__desc">
+              Hand-dripped single origin from Nuwakot with floral notes of wild jasmine, wildflower honey, and a crisp citrus finish.
+            </p>
+            <div class="menu-card__footer">
+              <div class="menu-card__price-wrap">
+                <span class="menu-card__price-npr">NPR 350</span>
+                <span class="menu-card__price-usd">/ $2.80</span>
+              </div>
+              <button class="menu-card__order-btn" data-item="Himalayan Pour-Over">Order</button>
+            </div>
+          </article>
+
+          <!-- Drink 2 -->
+          <article class="menu-card reveal reveal-delay-1">
+            <div class="menu-card__top">
+              <div class="menu-card__icon-wrap">🫖</div>
+              <div class="menu-card__header-info">
+                <span class="menu-card__tag">Heritage Brew</span>
+                <h3 class="menu-card__title">Nepali Masala Chai</h3>
+              </div>
+            </div>
+            <p class="menu-card__desc">
+              Slow-simmered orthodox Ilam black tea with crushed green cardamom, cinnamon bark, ginger, and rich whole milk.
+            </p>
+            <div class="menu-card__footer">
+              <div class="menu-card__price-wrap">
+                <span class="menu-card__price-npr">NPR 200</span>
+                <span class="menu-card__price-usd">/ $1.60</span>
+              </div>
+              <button class="menu-card__order-btn" data-item="Nepali Masala Chai">Order</button>
+            </div>
+          </article>
+
+          <!-- Drink 3 -->
+          <article class="menu-card reveal reveal-delay-2">
+            <div class="menu-card__top">
+              <div class="menu-card__icon-wrap">🧊</div>
+              <div class="menu-card__header-info">
+                <span class="menu-card__tag">Slow Steeped</span>
+                <h3 class="menu-card__title">Specialty Cold Brew</h3>
+              </div>
+            </div>
+            <p class="menu-card__desc">
+              18-hour cold steeped mountain beans boasting rich chocolate undertones and zero bitterness, poured over crystal ice.
+            </p>
+            <div class="menu-card__footer">
+              <div class="menu-card__price-wrap">
+                <span class="menu-card__price-npr">NPR 450</span>
+                <span class="menu-card__price-usd">/ $3.60</span>
+              </div>
+              <button class="menu-card__order-btn" data-item="Specialty Cold Brew">Order</button>
+            </div>
+          </article>
+
+          <!-- Drink 4 -->
+          <article class="menu-card reveal">
+            <div class="menu-card__top">
+              <div class="menu-card__icon-wrap">🧈</div>
+              <div class="menu-card__header-info">
+                <span class="menu-card__tag">House Specialty</span>
+                <h3 class="menu-card__title">Butter Tea Latte</h3>
+              </div>
+            </div>
+            <p class="menu-card__desc">
+              Artisanal homage to Himalayan Po Cha with whipped churned yak butter, mountain rock salt, and silky steamed oat milk.
+            </p>
+            <div class="menu-card__footer">
+              <div class="menu-card__price-wrap">
+                <span class="menu-card__price-npr">NPR 280</span>
+                <span class="menu-card__price-usd">/ $2.25</span>
+              </div>
+              <button class="menu-card__order-btn" data-item="Butter Tea Latte">Order</button>
+            </div>
+          </article>
+
+          <!-- Drink 5 -->
+          <article class="menu-card reveal reveal-delay-1">
+            <div class="menu-card__top">
+              <div class="menu-card__icon-wrap">⚡</div>
+              <div class="menu-card__header-info">
+                <span class="menu-card__tag">Pure Extraction</span>
+                <h3 class="menu-card__title">Single Origin Espresso</h3>
+              </div>
+            </div>
+            <p class="menu-card__desc">
+              Double ristretto pulled from washed Gulmi Bourbon cherries with velvety tiger-striped crema and bright stone-fruit acidity.
+            </p>
+            <div class="menu-card__footer">
+              <div class="menu-card__price-wrap">
+                <span class="menu-card__price-npr">NPR 250</span>
+                <span class="menu-card__price-usd">/ $2.00</span>
+              </div>
+              <button class="menu-card__order-btn" data-item="Single Origin Espresso">Order</button>
+            </div>
+          </article>
+
+          <!-- Drink 6 -->
+          <article class="menu-card reveal reveal-delay-2">
+            <div class="menu-card__top">
+              <div class="menu-card__icon-wrap">🌸</div>
+              <div class="menu-card__header-info">
+                <span class="menu-card__tag">Alpine Herbal</span>
+                <h3 class="menu-card__title">Seasonal Bloom Tea</h3>
+              </div>
+            </div>
+            <p class="menu-card__desc">
+              Wild-harvested Himalayan red rhododendron petals and chamomile blossoms steeped to an aromatic, calming ruby infusion.
+            </p>
+            <div class="menu-card__footer">
+              <div class="menu-card__price-wrap">
+                <span class="menu-card__price-npr">NPR 180</span>
+                <span class="menu-card__price-usd">/ $1.45</span>
+              </div>
+              <button class="menu-card__order-btn" data-item="Seasonal Bloom Tea">Order</button>
+            </div>
+          </article>
+
+        </div>
+
+        <!-- FOOD PANEL -->
+        <div class="menu-panel" id="foodPanel">
+          
+          <!-- Food 1 -->
+          <article class="menu-card">
+            <div class="menu-card__top">
+              <div class="menu-card__icon-wrap">🥐</div>
+              <div class="menu-card__header-info">
+                <span class="menu-card__tag">Oven Baked</span>
+                <h3 class="menu-card__title">Almond Croissant</h3>
+              </div>
+            </div>
+            <p class="menu-card__desc">
+              Crisp and golden twice-baked butter croissant loaded with house almond frangipane and toasted mountain almonds.
+            </p>
+            <div class="menu-card__footer">
+              <div class="menu-card__price-wrap">
+                <span class="menu-card__price-npr">NPR 280</span>
+                <span class="menu-card__price-usd">/ $2.25</span>
+              </div>
+              <button class="menu-card__order-btn" data-item="Almond Croissant">Order</button>
+            </div>
+          </article>
+
+          <!-- Food 2 -->
+          <article class="menu-card">
+            <div class="menu-card__top">
+              <div class="menu-card__icon-wrap">🍌</div>
+              <div class="menu-card__header-info">
+                <span class="menu-card__tag">Warm Slice</span>
+                <h3 class="menu-card__title">Banana Walnut Bread</h3>
+              </div>
+            </div>
+            <p class="menu-card__desc">
+              Toasted slice made from sweet local organic bananas, toasted walnuts, and whipped honey-cinnamon butter.
+            </p>
+            <div class="menu-card__footer">
+              <div class="menu-card__price-wrap">
+                <span class="menu-card__price-npr">NPR 200</span>
+                <span class="menu-card__price-usd">/ $1.60</span>
+              </div>
+              <button class="menu-card__order-btn" data-item="Banana Walnut Bread">Order</button>
+            </div>
+          </article>
+
+          <!-- Food 3 -->
+          <article class="menu-card">
+            <div class="menu-card__top">
+              <div class="menu-card__icon-wrap">🥑</div>
+              <div class="menu-card__header-info">
+                <span class="menu-card__tag">Wholesome Favorite</span>
+                <h3 class="menu-card__title">Avocado Toast</h3>
+              </div>
+            </div>
+            <p class="menu-card__desc">
+              Smashed Hass avocado on freshly toasted sourdough, topped with radish slices, pink salt, and roasted chili hemp dukkah.
+            </p>
+            <div class="menu-card__footer">
+              <div class="menu-card__price-wrap">
+                <span class="menu-card__price-npr">NPR 450</span>
+                <span class="menu-card__price-usd">/ $3.60</span>
+              </div>
+              <button class="menu-card__order-btn" data-item="Avocado Toast">Order</button>
+            </div>
+          </article>
+
+          <!-- Food 4 -->
+          <article class="menu-card">
+            <div class="menu-card__top">
+              <div class="menu-card__icon-wrap">🍳</div>
+              <div class="menu-card__header-info">
+                <span class="menu-card__tag">Brunch Classic</span>
+                <h3 class="menu-card__title">Eggs Benedict</h3>
+              </div>
+            </div>
+            <p class="menu-card__desc">
+              Pasture-raised poached eggs, house-cured Himalayan trout, and saffron hollandaise on warm toasted brioche.
+            </p>
+            <div class="menu-card__footer">
+              <div class="menu-card__price-wrap">
+                <span class="menu-card__price-npr">NPR 550</span>
+                <span class="menu-card__price-usd">/ $4.40</span>
+              </div>
+              <button class="menu-card__order-btn" data-item="Eggs Benedict">Order</button>
+            </div>
+          </article>
+
+          <!-- Food 5 -->
+          <article class="menu-card">
+            <div class="menu-card__top">
+              <div class="menu-card__icon-wrap">🥣</div>
+              <div class="menu-card__header-info">
+                <span class="menu-card__tag">Nutrient Rich</span>
+                <h3 class="menu-card__title">Granola Bowl</h3>
+              </div>
+            </div>
+            <p class="menu-card__desc">
+              House-baked buckwheat & oat granola, dried mountain apricots, toasted chia, and creamy yogurt drizzled with raw honey.
+            </p>
+            <div class="menu-card__footer">
+              <div class="menu-card__price-wrap">
+                <span class="menu-card__price-npr">NPR 320</span>
+                <span class="menu-card__price-usd">/ $2.55</span>
+              </div>
+              <button class="menu-card__order-btn" data-item="Granola Bowl">Order</button>
+            </div>
+          </article>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================================================
+         6. WHY US SECTION
+         ========================================================================== */ -->
+    <section class="section" id="why-us">
+      <div class="container">
+        <div class="section-header reveal">
+          <span class="section-eyebrow">Our Philosophy</span>
+          <h2 class="section-title">Why Himalayan Brew</h2>
+          <p class="section-subtitle">
+            An unwavering commitment to high-altitude terroir, barista mastery, and ecological stewardship.
+          </p>
+        </div>
+
+        <div class="why-us-grid">
+          
+          <!-- Card 1 -->
+          <div class="why-card reveal">
+            <span class="why-card__icon">🏔️</span>
+            <span class="why-card__subtitle">Micro-Lot Terraces</span>
+            <h3 class="why-card__title">Himalayan Sourced</h3>
+            <p class="why-card__text">
+              Our specialty beans are grown at 1,400m–1,800m in the cool, mist-fed foothills of Nuwakot and Gulmi. Slow mountain maturation concentrates sugars and reveals complex floral notes unique to Nepali soil.
+            </p>
+          </div>
+
+          <!-- Card 2 -->
+          <div class="why-card reveal reveal-delay-1">
+            <span class="why-card__icon">☕</span>
+            <span class="why-card__subtitle">Craft & Calibration</span>
+            <h3 class="why-card__title">Expert Baristas</h3>
+            <p class="why-card__text">
+              Trained rigorously in specialty coffee science, our baristas calibrate water mineral profiles, brew temperatures, and grind micron distributions daily to guarantee precision extraction in every pour.
+            </p>
+          </div>
+
+          <!-- Card 3 -->
+          <div class="why-card reveal reveal-delay-2">
+            <span class="why-card__icon">🌿</span>
+            <span class="why-card__subtitle">Eco-Minded Future</span>
+            <h3 class="why-card__title">Sustainable</h3>
+            <p class="why-card__text">
+              From direct-trade contracts paying 45% above Fair Trade minimums to solar-powered roasting and 100% compostable plant-fiber cups, we honor the majestic mountain ecosystems we call home.
+            </p>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================================================
+         7. VISIT US SECTION
+         ========================================================================== -->
+    <section class="section" id="visit">
+      <div class="container">
+        <div class="section-header reveal">
+          <span class="section-eyebrow">Come Say Namaste</span>
+          <h2 class="section-title">Visit Us in Kathmandu</h2>
+          <p class="section-subtitle">
+            Whether you're gearing up for an Annapurna trek or seeking a tranquil corner to work, our doors are open.
+          </p>
+        </div>
+
+        <div class="visit-grid">
+          
+          <!-- Left: Details & Hours -->
+          <div class="visit-info-card reveal">
+            <div>
+              <div class="visit-detail-group">
+                <!-- Location -->
+                <div class="visit-item">
+                  <div class="visit-item__icon">📍</div>
+                  <div class="visit-item__content">
+                    <h4>Location</h4>
+                    <p>14 Thamel Marg, Kathmandu, Nepal</p>
+                    <p class="sub">Just 150m west of Garden of Dreams</p>
+                  </div>
+                </div>
+
+                <!-- Hours -->
+                <div class="visit-item">
+                  <div class="visit-item__icon">⏰</div>
+                  <div class="visit-item__content">
+                    <h4>Opening Hours</h4>
+                    <p>Monday – Friday: 7:00 AM – 9:00 PM</p>
+                    <p class="sub">Saturday – Sunday: 8:00 AM – 10:00 PM</p>
+                  </div>
+                </div>
+
+                <!-- Phone -->
+                <div class="visit-item">
+                  <div class="visit-item__icon">📞</div>
+                  <div class="visit-item__content">
+                    <h4>Direct Line</h4>
+                    <p><a href="tel:+97714441234">+977 1 4441234</a></p>
+                    <p class="sub">Available for inquiries & table reservations</p>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Café Amenities -->
+              <div class="visit-amenities">
+                <span class="amenity-chip">⚡ High-Speed Wi-Fi</span>
+                <span class="amenity-chip">☀️ Solar Backup Power</span>
+                <span class="amenity-chip">🌿 Garden Courtyard</span>
+                <span class="amenity-chip">💻 Laptop Friendly</span>
+              </div>
+            </div>
+
+            <div style="margin-top: 30px;">
+              <a href="https://maps.google.com/?q=Thamel+Kathmandu+Nepal" target="_blank" rel="noopener noreferrer" class="btn btn-outline" style="width: 100%;">
+                Get Directions on Google Maps ↗
+              </a>
+            </div>
+          </div>
+
+          <!-- Right: Stylized Dark Map Placeholder -->
+          <div class="map-card reveal reveal-delay-1">
+            <div class="map-preview">
+              <!-- Grid background -->
+              <div class="map-grid-bg"></div>
+
+              <!-- SVG styled city streets graphic -->
+              <svg class="map-vector-overlay" viewBox="0 0 500 350" preserveAspectRatio="none">
+                <!-- Arterial roads -->
+                <path d="M -20,120 Q 150,140 250,175 T 520,210" fill="none" stroke="rgba(212, 134, 10, 0.4)" stroke-width="4" stroke-dasharray="8 4"/>
+                <path d="M 120,-20 Q 180,100 250,175 T 320,380" fill="none" stroke="rgba(212, 134, 10, 0.35)" stroke-width="3"/>
+                <path d="M 380,-10 L 250,175 L 80,320" fill="none" stroke="rgba(245, 158, 11, 0.25)" stroke-width="2"/>
+                <!-- Secondary lanes -->
+                <line x1="50" y1="80" x2="450" y2="80" stroke="rgba(255, 255, 255, 0.05)" stroke-width="1.5"/>
+                <line x1="50" y1="260" x2="450" y2="260" stroke="rgba(255, 255, 255, 0.05)" stroke-width="1.5"/>
+                <line x1="80" y1="20" x2="80" y2="330" stroke="rgba(255, 255, 255, 0.05)" stroke-width="1.5"/>
+                <line x1="420" y1="20" x2="420" y2="330" stroke="rgba(255, 255, 255, 0.05)" stroke-width="1.5"/>
+              </svg>
+
+              <!-- Landmarks -->
+              <div class="map-landmark lm-1">
+                🌲 Garden of Dreams (150m)
+              </div>
+              <div class="map-landmark lm-2">
+                🏮 Thamel Chowk (220m)
+              </div>
+
+              <!-- Central Interactive Pin -->
+              <div class="map-pin-pulse" onclick="window.open('https://maps.google.com/?q=Thamel+Kathmandu+Nepal', '_blank')" title="Click to open location in Google Maps">
+                <div class="pin-circle">📍</div>
+                <div class="pin-label">
+                  <span>Himalayan Brew</span>
+                  <span class="pin-coords">27.7152°N, 85.3123°E</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Map Card Info Bar -->
+            <div class="map-info-bar">
+              <h4 class="map-info-title">
+                <span>Near Garden of Dreams, Thamel</span>
+              </h4>
+              <p class="map-info-desc">
+                Located on quiet Thamel Marg with covered bike parking and peaceful courtyard seating away from street bustle.
+              </p>
+              <button class="btn btn-primary btn-sm" onclick="window.open('https://maps.google.com/?q=Thamel+Kathmandu+Nepal', '_blank')" style="width: 100%;">
+                Open Interactive Map
+              </button>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==========================================================================
+       8. QUICK ORDER MODAL
+       ========================================================================== -->
+  <div class="modal-overlay" id="orderModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card">
+      <button class="modal-close" id="modalCloseBtn" aria-label="Close modal">&times;</button>
+      
+      <div class="modal-header">
+        <h3 class="modal-title" id="modalTitle">Order for Pickup</h3>
+        <p class="modal-subtitle">Freshly prepared at our Thamel roastery within 15 minutes.</p>
+      </div>
+
+      <form id="orderForm">
+        <div class="form-group">
+          <label class="form-label" for="orderItemSelect">Selected Item</label>
+          <select class="form-select" id="orderItemSelect" required>
+            <optgroup label="Specialty Drinks">
+              <option value="Himalayan Pour-Over">Himalayan Pour-Over — NPR 350</option>
+              <option value="Nepali Masala Chai">Nepali Masala Chai — NPR 200</option>
+              <option value="Specialty Cold Brew">Specialty Cold Brew — NPR 450</option>
+              <option value="Butter Tea Latte">Butter Tea Latte — NPR 280</option>
+              <option value="Single Origin Espresso">Single Origin Espresso — NPR 250</option>
+              <option value="Seasonal Bloom Tea">Seasonal Bloom Tea — NPR 180</option>
+            </optgroup>
+            <optgroup label="Artisan Kitchen">
+              <option value="Almond Croissant">Almond Croissant — NPR 280</option>
+              <option value="Banana Walnut Bread">Banana Walnut Bread — NPR 200</option>
+              <option value="Avocado Toast">Avocado Toast — NPR 450</option>
+              <option value="Eggs Benedict">Eggs Benedict — NPR 550</option>
+              <option value="Granola Bowl">Granola Bowl — NPR 320</option>
+            </optgroup>
+          </select>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="customerName">Your Name</label>
+            <input type="text" class="form-input" id="customerName" placeholder="e.g. Aayush Shrestha" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="customerPhone">Phone Number</label>
+            <input type="tel" class="form-input" id="customerPhone" placeholder="+977 98..." required>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="pickupTime">Pickup Time</label>
+          <select class="form-select" id="pickupTime">
+            <option value="In 15 minutes">In 15 minutes</option>
+            <option value="In 30 minutes">In 30 minutes</option>
+            <option value="In 45 minutes">In 45 minutes</option>
+            <option value="In 1 hour">In 1 hour</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="orderNotes">Special Instructions (Optional)</label>
+          <input type="text" class="form-input" id="orderNotes" placeholder="e.g. Oat milk, extra hot, less sweet...">
+        </div>
+
+        <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 10px;">
+          Confirm Pickup Order ☕
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toastNotification" role="alert">
+    <div class="toast-icon">☕</div>
+    <div>
+      <div class="toast-title" id="toastTitle">Order Received!</div>
+      <div class="toast-msg" id="toastMsg">Your order is being brewed with love.</div>
+    </div>
+  </div>
+
+  <!-- ==========================================================================
+       9. FOOTER
+       ========================================================================== -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-top">
+        
+        <!-- Brand Col -->
+        <div class="footer-brand">
+          <a href="#hero" class="footer-brand__logo">
+            Himalayan Brew <span>☕</span>
+          </a>
+          <p class="footer-brand__tagline">
+            Specialty coffee sourced from the Himalayan foothills, brewed with care in the heart of Kathmandu.
+          </p>
+          <div class="footer-socials">
+            <a href="https://instagram.com" class="footer-social-link" target="_blank" rel="noopener noreferrer" aria-label="Instagram">
+              📸
+            </a>
+            <a href="https://facebook.com" class="footer-social-link" target="_blank" rel="noopener noreferrer" aria-label="Facebook">
+              📘
+            </a>
+            <a href="https://twitter.com" class="footer-social-link" target="_blank" rel="noopener noreferrer" aria-label="Twitter">
+              🕊️
+            </a>
+          </div>
+        </div>
+
+        <!-- Quick Links -->
+        <div>
+          <h4 class="footer-col-title">Navigation</h4>
+          <ul class="footer-nav">
+            <li><a href="#hero">Home</a></li>
+            <li><a href="#story">Our Story</a></li>
+            <li><a href="#menu">Our Menu</a></li>
+            <li><a href="#why-us">Why Himalayan Brew</a></li>
+            <li><a href="#visit">Visit Us</a></li>
+          </ul>
+        </div>
+
+        <!-- Menu Highlights -->
+        <div>
+          <h4 class="footer-col-title">House Favorites</h4>
+          <ul class="footer-nav">
+            <li><a href="#menu">Himalayan Pour-Over</a></li>
+            <li><a href="#menu">Nepali Masala Chai</a></li>
+            <li><a href="#menu">Butter Tea Latte</a></li>
+            <li><a href="#menu">Cold Brew Extraction</a></li>
+            <li><a href="#menu">Avocado Toast & Sourdough</a></li>
+          </ul>
+        </div>
+
+        <!-- Visit Info -->
+        <div>
+          <h4 class="footer-col-title">Roastery & Café</h4>
+          <p class="footer-contact-p">
+            📍 14 Thamel Marg, Kathmandu, Nepal
+          </p>
+          <p class="footer-contact-p">
+            ⏰ Mon–Fri: 7am–9pm<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;Sat–Sun: 8am–10pm
+          </p>
+          <p class="footer-contact-p">
+            📞 +977 1 4441234
+          </p>
+        </div>
+
+      </div>
+
+      <!-- Footer Bottom -->
+      <div class="footer-bottom">
+        <div>
+          © 2026 Himalayan Brew. All rights reserved.
+        </div>
+        <div class="footer-credit">
+          Demo website built by <a href="../../index.html">Kritika Sapkota</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==========================================================================
+       10. JAVASCRIPT (INLINE & ZERO EXTERNAL LIBS)
+       ========================================================================== -->
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      // 1. Navbar Sticky & Background on Scroll
+      const navbar = document.getElementById('navbar');
+      window.addEventListener('scroll', () => {
+        if (window.scrollY > 40) {
+          navbar.classList.add('scrolled');
+        } else {
+          navbar.classList.remove('scrolled');
+        }
+      }, { passive: true });
+
+      // 2. Mobile Navigation Toggle
+      const navToggle = document.getElementById('navToggle');
+      const navLinksWrap = document.getElementById('navLinksWrap');
+      const navLinks = document.querySelectorAll('.nav-link');
+
+      const toggleMobileNav = () => {
+        const isOpen = navToggle.classList.toggle('open');
+        navLinksWrap.classList.toggle('open');
+        navToggle.setAttribute('aria-expanded', isOpen);
+      };
+
+      navToggle.addEventListener('click', toggleMobileNav);
+
+      // Close mobile menu when a nav link is clicked
+      navLinks.forEach(link => {
+        link.addEventListener('click', () => {
+          navToggle.classList.remove('open');
+          navLinksWrap.classList.remove('open');
+          navToggle.setAttribute('aria-expanded', 'false');
+        });
+      });
+
+      // 3. Menu Tab Switcher (Drinks / Food)
+      const tabDrinksBtn = document.getElementById('tabDrinksBtn');
+      const tabFoodBtn = document.getElementById('tabFoodBtn');
+      const drinksPanel = document.getElementById('drinksPanel');
+      const foodPanel = document.getElementById('foodPanel');
+
+      tabDrinksBtn.addEventListener('click', () => {
+        tabDrinksBtn.classList.add('active');
+        tabFoodBtn.classList.remove('active');
+        drinksPanel.classList.add('active');
+        foodPanel.classList.remove('active');
+      });
+
+      tabFoodBtn.addEventListener('click', () => {
+        tabFoodBtn.classList.add('active');
+        tabDrinksBtn.classList.remove('active');
+        foodPanel.classList.add('active');
+        drinksPanel.classList.remove('active');
+      });
+
+      // 4. Modal Open/Close & Quick Order
+      const modal = document.getElementById('orderModal');
+      const modalCloseBtn = document.getElementById('modalCloseBtn');
+      const orderItemSelect = document.getElementById('orderItemSelect');
+      const openOrderButtons = document.querySelectorAll('.open-order-btn');
+      const menuOrderButtons = document.querySelectorAll('.menu-card__order-btn');
+      const orderForm = document.getElementById('orderForm');
+
+      const openModal = (preselectedItem = null) => {
+        if (navToggle && navToggle.classList.contains('open')) {
+          navToggle.classList.remove('open');
+          navLinksWrap.classList.remove('open');
+          navToggle.setAttribute('aria-expanded', 'false');
+        }
+        if (preselectedItem) {
+          for (let option of orderItemSelect.options) {
+            if (option.value.toLowerCase().includes(preselectedItem.toLowerCase())) {
+              orderItemSelect.value = option.value;
+              break;
+            }
+          }
+        }
+        modal.classList.add('open');
+        document.body.style.overflow = 'hidden';
+      };
+
+      const closeModal = () => {
+        modal.classList.remove('open');
+        document.body.style.overflow = '';
+      };
+
+      openOrderButtons.forEach(btn => {
+        btn.addEventListener('click', () => openModal());
+      });
+
+      menuOrderButtons.forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          const item = e.target.getAttribute('data-item');
+          openModal(item);
+        });
+      });
+
+      modalCloseBtn.addEventListener('click', closeModal);
+      modal.addEventListener('click', (e) => {
+        if (e.target === modal) closeModal();
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && modal.classList.contains('open')) {
+          closeModal();
+        }
+      });
+
+      // 5. Toast Notification System
+      const toast = document.getElementById('toastNotification');
+      const toastTitle = document.getElementById('toastTitle');
+      const toastMsg = document.getElementById('toastMsg');
+      let toastTimeout;
+
+      const showToast = (title, message) => {
+        clearTimeout(toastTimeout);
+        toastTitle.textContent = title;
+        toastMsg.textContent = message;
+        toast.classList.add('show');
+        toastTimeout = setTimeout(() => {
+          toast.classList.remove('show');
+        }, 4500);
+      };
+
+      // Form Submission
+      orderForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const item = orderItemSelect.value;
+        const name = document.getElementById('customerName').value.trim() || 'Friend';
+        const time = document.getElementById('pickupTime').value;
+
+        closeModal();
+        orderForm.reset();
+
+        showToast(
+          `Namaste ${name}! ☕`,
+          `Your order for ${item} has been received for pickup (${time}).`
+        );
+      });
+
+      // 6. Scroll Reveal Observer
+      const revealElements = document.querySelectorAll('.reveal');
+      const revealOnScroll = new IntersectionObserver((entries, observer) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('active');
+            observer.unobserve(entry.target);
+          }
+        });
+      }, {
+        threshold: 0.12,
+        rootMargin: '0px 0px -40px 0px'
+      });
+
+      revealElements.forEach(el => revealOnScroll.observe(el));
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,2560 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lead Capture Automation | Interactive Portfolio Demo — Kritika Sapkota</title>
+  <meta name="description" content="Interactive browser simulation of a lead capture automation, designed to be built with n8n, an AI model, and Google Sheets. Built by Kritika Sapkota.">
+  
+  <!-- Google Fonts: DM Sans & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <style>
+    
+    /* Creator name badge in banner */
+    .creator-photo-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.55rem;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 9999px;
+      padding: 0.3rem 0.85rem;
+    }
+    .creator-photo-badge span {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #e2e8f0;
+    }
+    /* ==========================================================
+       THEME VARIABLES & RESET
+       Dark theme: bg #050d1a, cards #0c1a2e, accent #22c55e, secondary #3b82f6
+       ========================================================== */
+    :root {
+      --bg-main: #050d1a;
+      --bg-card: #0c1a2e;
+      --bg-card-subtle: #11223b;
+      --bg-card-elevated: #162a47;
+      --bg-input: #081324;
+      
+      --accent-green: #22c55e;
+      --accent-green-glow: rgba(34, 197, 94, 0.28);
+      --accent-green-subtle: rgba(34, 197, 94, 0.12);
+      
+      --secondary-blue: #3b82f6;
+      --secondary-blue-bright: #60a5fa;
+      --secondary-blue-glow: rgba(59, 130, 246, 0.32);
+      --secondary-blue-subtle: rgba(59, 130, 246, 0.12);
+      
+      --accent-amber: #f59e0b;
+      --accent-amber-subtle: rgba(245, 158, 11, 0.15);
+      
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      
+      --border-subtle: rgba(59, 130, 246, 0.16);
+      --border-hover: rgba(59, 130, 246, 0.38);
+      --border-active: rgba(34, 197, 94, 0.45);
+      
+      --font-main: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+      
+      --radius-sm: 8px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+      --radius-full: 9999px;
+      
+      --transition-fast: 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+      --transition-normal: 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+      --transition-slow: 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      color-scheme: dark;
+    }
+
+    body {
+      font-family: var(--font-main);
+      background-color: var(--bg-main);
+      color: var(--text-primary);
+      line-height: 1.6;
+      overflow-x: hidden;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Ambient background grid and glow orbs */
+    .bg-grid-overlay {
+      position: fixed;
+      inset: 0;
+      background-image: 
+        linear-gradient(to right, rgba(59, 130, 246, 0.035) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(59, 130, 246, 0.035) 1px, transparent 1px);
+      background-size: 40px 40px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .ambient-orb {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(100px);
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.45;
+    }
+
+    .ambient-orb--blue {
+      top: -120px;
+      left: 10%;
+      width: 480px;
+      height: 480px;
+      background: radial-gradient(circle, rgba(59, 130, 246, 0.25) 0%, transparent 70%);
+    }
+
+    .ambient-orb--green {
+      top: 35%;
+      right: 5%;
+      width: 420px;
+      height: 420px;
+      background: radial-gradient(circle, rgba(34, 197, 94, 0.18) 0%, transparent 70%);
+    }
+
+    /* Container */
+    .container {
+      width: 100%;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 1.5rem;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* ==========================================================
+       1. TOP BANNER
+       ========================================================== */
+    .top-banner {
+      background: rgba(8, 19, 36, 0.88);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-subtle);
+      font-size: 0.85rem;
+      padding: 0.65rem 1rem;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .top-banner__inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .top-banner__credit {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      color: var(--text-secondary);
+    }
+
+    .top-banner__badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      background: var(--secondary-blue-subtle);
+      border: 1px solid rgba(59, 130, 246, 0.3);
+      color: var(--secondary-blue-bright);
+      padding: 0.18rem 0.6rem;
+      border-radius: var(--radius-full);
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+    }
+
+    .top-banner__pulse {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent-green);
+      box-shadow: 0 0 8px var(--accent-green);
+      display: inline-block;
+      animation: pulseGreen 2s infinite;
+    }
+
+    .top-banner__author {
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .top-banner__back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      color: var(--secondary-blue-bright);
+      text-decoration: none;
+      font-weight: 500;
+      transition: var(--transition-fast);
+      padding: 0.2rem 0.5rem;
+      border-radius: var(--radius-sm);
+    }
+
+    .top-banner__back-link:hover {
+      color: #ffffff;
+      background: var(--secondary-blue-subtle);
+      transform: translateX(-2px);
+    }
+
+    /* ==========================================================
+       2. PAGE HEADER
+       ========================================================== */
+    .page-header {
+      padding: 3.5rem 0 2rem;
+      text-align: center;
+    }
+
+    .page-header__meta-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: rgba(12, 26, 46, 0.9);
+      border: 1px solid var(--border-subtle);
+      color: var(--secondary-blue-bright);
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 0.4rem 1rem;
+      border-radius: var(--radius-full);
+      margin-bottom: 1.25rem;
+      letter-spacing: 0.02em;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+    }
+
+    .page-header__meta-tag svg {
+      width: 14px;
+      height: 14px;
+      color: var(--accent-green);
+    }
+
+    .page-header__title {
+      font-size: clamp(2rem, 4.5vw, 3.25rem);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+      margin-bottom: 0.75rem;
+      background: linear-gradient(135deg, #ffffff 40%, #94a3b8 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .page-header__subtitle {
+      font-size: clamp(1rem, 2vw, 1.35rem);
+      font-weight: 500;
+      color: var(--secondary-blue-bright);
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .page-header__subtitle-badge {
+      display: inline-block;
+      background: var(--accent-green-subtle);
+      color: var(--accent-green);
+      border: 1px solid rgba(34, 197, 94, 0.3);
+      padding: 0.15rem 0.6rem;
+      border-radius: var(--radius-full);
+      font-size: 0.75rem;
+      font-weight: 600;
+      font-family: var(--font-mono);
+    }
+
+    .page-header__desc {
+      font-size: 1.05rem;
+      color: var(--text-secondary);
+      max-width: 680px;
+      margin: 0 auto;
+      line-height: 1.65;
+    }
+
+    /* ==========================================================
+       3. MAIN CONTENT GRID
+       ========================================================== */
+    .demo-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.12fr;
+      gap: 2rem;
+      margin: 2rem 0 4.5rem;
+      align-items: start;
+    }
+
+    @media (max-width: 992px) {
+      .demo-grid {
+        grid-template-columns: 1fr;
+        gap: 2rem;
+      }
+    }
+
+    /* Common Card Styling */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 2rem;
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+      position: relative;
+      overflow: hidden;
+      transition: border-color var(--transition-normal);
+    }
+
+    .card:hover {
+      border-color: var(--border-hover);
+    }
+
+    .card__header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1.5rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .card__heading-group {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .card__heading-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: var(--radius-sm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.1rem;
+      background: var(--secondary-blue-subtle);
+      border: 1px solid rgba(59, 130, 246, 0.25);
+      color: var(--secondary-blue-bright);
+    }
+
+    .card__heading {
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      letter-spacing: -0.02em;
+    }
+
+    .card__heading-tag {
+      font-size: 0.72rem;
+      font-family: var(--font-mono);
+      padding: 0.2rem 0.55rem;
+      border-radius: var(--radius-full);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-muted);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    /* ==========================================================
+       LEFT COLUMN — LEAD FORM
+       ========================================================== */
+    .form-quick-fill {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 1.25rem;
+      flex-wrap: wrap;
+    }
+
+    .form-quick-fill__label {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .quick-fill-btn {
+      background: var(--bg-card-subtle);
+      border: 1px dashed var(--border-subtle);
+      color: var(--secondary-blue-bright);
+      font-size: 0.72rem;
+      font-family: var(--font-main);
+      padding: 0.3rem 0.65rem;
+      border-radius: var(--radius-full);
+      cursor: pointer;
+      transition: var(--transition-fast);
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+    }
+
+    .quick-fill-btn:hover {
+      background: var(--secondary-blue-subtle);
+      border-color: var(--secondary-blue);
+      color: #ffffff;
+      transform: translateY(-1px);
+    }
+
+    .lead-form {
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+      position: relative;
+    }
+
+    .form-label {
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .form-label .required-star {
+      color: #ef4444;
+      font-weight: 700;
+      margin-left: 0.25rem;
+    }
+
+    .form-input,
+    .form-select,
+    .form-textarea {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 0.75rem 0.95rem;
+      font-size: 0.95rem;
+      color: var(--text-primary);
+      font-family: var(--font-main);
+      transition: var(--transition-fast);
+      outline: none;
+    }
+
+    .form-input::placeholder,
+    .form-textarea::placeholder {
+      color: var(--text-muted);
+      font-size: 0.88rem;
+    }
+
+    .form-input:focus,
+    .form-select:focus,
+    .form-textarea:focus {
+      border-color: var(--secondary-blue);
+      box-shadow: 0 0 0 3px var(--secondary-blue-subtle);
+      background: #09172e;
+    }
+
+    .form-input.has-error,
+    .form-select.has-error,
+    .form-textarea.has-error {
+      border-color: #ef4444;
+      box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.15);
+    }
+
+    .error-msg {
+      font-size: 0.74rem;
+      color: #f87171;
+      display: none;
+      align-items: center;
+      gap: 0.3rem;
+      margin-top: 0.15rem;
+    }
+
+    .error-msg.visible {
+      display: flex;
+    }
+
+    .form-select {
+      cursor: pointer;
+      appearance: none;
+      -webkit-appearance: none;
+      background-image: url("data:image/svg2+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 0.95rem center;
+      padding-right: 2.5rem;
+    }
+
+    .form-select option {
+      background: var(--bg-card);
+      color: var(--text-primary);
+    }
+
+    .form-textarea {
+      resize: vertical;
+      min-height: 82px;
+      line-height: 1.5;
+    }
+
+    /* Submit CTA Button */
+    .submit-btn {
+      width: 100%;
+      background: var(--accent-green);
+      color: #03150b;
+      font-family: var(--font-main);
+      font-size: 1rem;
+      font-weight: 700;
+      padding: 0.95rem 1.5rem;
+      border-radius: var(--radius-sm);
+      border: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.6rem;
+      box-shadow: 0 4px 20px var(--accent-green-glow);
+      transition: var(--transition-fast);
+      position: relative;
+      overflow: hidden;
+      margin-top: 0.5rem;
+    }
+
+    .submit-btn:hover:not(:disabled) {
+      background: #16a34a;
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(34, 197, 94, 0.4);
+      color: #000;
+    }
+
+    .submit-btn:active:not(:disabled) {
+      transform: translateY(0);
+    }
+
+    .submit-btn:disabled {
+      background: #1e3a2b;
+      color: #6ee7b7;
+      cursor: not-allowed;
+      box-shadow: none;
+      opacity: 0.85;
+    }
+
+    .submit-btn .spinner {
+      width: 18px;
+      height: 18px;
+      border: 2px solid rgba(0, 0, 0, 0.2);
+      border-top-color: #000;
+      border-radius: 50%;
+      animation: spin 0.75s linear infinite;
+      display: none;
+    }
+
+    .submit-btn.running .spinner {
+      display: inline-block;
+    }
+
+    .submit-btn.running .btn-icon {
+      display: none;
+    }
+
+    .form-footnote {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      text-align: center;
+      margin-top: 0.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+    }
+
+    /* ==========================================================
+       RIGHT COLUMN — WORKFLOW VISUALIZER & RESULTS PANEL
+       ========================================================== */
+    .workflow-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      min-height: 560px;
+    }
+
+    /* Top Progress Bar on Workflow Card */
+    .workflow-progress-track {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: rgba(255, 255, 255, 0.05);
+      z-index: 10;
+    }
+
+    .workflow-progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--secondary-blue), var(--accent-green));
+      box-shadow: 0 0 12px var(--accent-green);
+      transition: width 0.45s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .workflow-status-live {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.75rem;
+      font-family: var(--font-mono);
+      color: var(--text-muted);
+      background: rgba(255, 255, 255, 0.04);
+      padding: 0.25rem 0.65rem;
+      border-radius: var(--radius-full);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .workflow-status-live .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--text-muted);
+      transition: background var(--transition-fast), box-shadow var(--transition-fast);
+    }
+
+    .workflow-status-live.running .status-dot {
+      background: var(--secondary-blue);
+      box-shadow: 0 0 8px var(--secondary-blue);
+      animation: pulseBlue 1.2s infinite;
+    }
+
+    .workflow-status-live.completed .status-dot {
+      background: var(--accent-green);
+      box-shadow: 0 0 8px var(--accent-green);
+    }
+
+    /* Workflow Pipeline Steps Container */
+    .pipeline-view {
+      position: relative;
+      padding: 0.5rem 0;
+      transition: opacity var(--transition-slow), transform var(--transition-slow);
+    }
+
+    .pipeline-view.fade-out {
+      opacity: 0;
+      transform: translateY(-12px);
+      pointer-events: none;
+    }
+
+    /* Connecting vertical dashed track */
+    .steps-container {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .steps-connector-line {
+      position: absolute;
+      left: 20px;
+      top: 24px;
+      bottom: 28px;
+      width: 2px;
+      background-image: linear-gradient(to bottom, rgba(148, 163, 184, 0.2) 50%, transparent 50%);
+      background-size: 2px 10px;
+      z-index: 1;
+      transform: translateX(-50%);
+    }
+
+    .steps-connector-progress {
+      position: absolute;
+      left: 20px;
+      top: 24px;
+      height: 0%;
+      width: 2px;
+      background: var(--accent-green);
+      box-shadow: 0 0 8px var(--accent-green);
+      z-index: 2;
+      transform: translateX(-50%);
+      transition: height 0.6s ease;
+    }
+
+    /* Step Item */
+    .step-item {
+      position: relative;
+      z-index: 3;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      background: var(--bg-card-subtle);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 0.85rem 1rem;
+      transition: all var(--transition-normal);
+    }
+
+    /* Step States: waiting, processing, complete */
+    .step-item.state-waiting {
+      opacity: 0.6;
+      background: rgba(12, 26, 46, 0.4);
+      border-color: rgba(255, 255, 255, 0.05);
+    }
+
+    .step-item.state-processing {
+      opacity: 1;
+      background: rgba(22, 42, 71, 0.95);
+      border-color: var(--secondary-blue);
+      box-shadow: 0 4px 20px var(--secondary-blue-glow);
+      transform: translateX(4px);
+    }
+
+    .step-item.state-complete {
+      opacity: 1;
+      background: rgba(16, 38, 54, 0.9);
+      border-color: rgba(34, 197, 94, 0.4);
+    }
+
+    /* Circular Icon (40px) */
+    .step-icon-wrap {
+      width: 40px;
+      height: 40px;
+      min-width: 40px;
+      border-radius: 50%;
+      background: #111e33;
+      border: 2px solid rgba(148, 163, 184, 0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.15rem;
+      position: relative;
+      transition: all var(--transition-normal);
+    }
+
+    .step-item.state-waiting .step-icon-wrap {
+      color: var(--text-muted);
+      filter: grayscale(1);
+    }
+
+    .step-item.state-processing .step-icon-wrap {
+      background: #172e54;
+      border-color: var(--secondary-blue);
+      box-shadow: 0 0 16px var(--secondary-blue-glow);
+      filter: grayscale(0);
+      animation: pulseRing 1.4s infinite;
+    }
+
+    .step-item.state-complete .step-icon-wrap {
+      background: #0d3826;
+      border-color: var(--accent-green);
+      box-shadow: 0 0 14px var(--accent-green-glow);
+      filter: grayscale(0);
+    }
+
+    /* Checkmark Overlay on Complete */
+    .step-complete-badge-dot {
+      position: absolute;
+      bottom: -2px;
+      right: -2px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--accent-green);
+      color: #04210f;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      font-weight: 900;
+      box-shadow: 0 0 6px var(--accent-green);
+    }
+
+    .step-item.state-complete .step-complete-badge-dot {
+      display: flex;
+    }
+
+    /* Step Info */
+    .step-body {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .step-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-bottom: 0.15rem;
+    }
+
+    .step-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .step-desc {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      line-height: 1.35;
+      white-space: normal;
+    }
+
+    /* Status Badge */
+    .step-badge {
+      font-size: 0.72rem;
+      font-weight: 600;
+      font-family: var(--font-mono);
+      padding: 0.2rem 0.6rem;
+      border-radius: var(--radius-full);
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      white-space: nowrap;
+      transition: all var(--transition-fast);
+    }
+
+    .step-badge.badge-waiting {
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-muted);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .step-badge.badge-processing {
+      background: var(--secondary-blue-subtle);
+      color: var(--secondary-blue-bright);
+      border: 1px solid rgba(59, 130, 246, 0.4);
+    }
+
+    .step-badge.badge-complete {
+      background: var(--accent-green-subtle);
+      color: var(--accent-green);
+      border: 1px solid rgba(34, 197, 94, 0.4);
+    }
+
+    .spinner-mini {
+      width: 10px;
+      height: 10px;
+      border: 2px solid var(--secondary-blue-bright);
+      border-top-color: transparent;
+      border-radius: 50%;
+      animation: spin 0.75s linear infinite;
+      display: inline-block;
+    }
+
+    /* ==========================================================
+       4. RESULTS PANEL (Smooth Slide In)
+       ========================================================== */
+    .results-panel {
+      display: none;
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity 0.5s ease, transform 0.5s ease;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    .results-panel.visible {
+      display: flex;
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .results-banner {
+      background: linear-gradient(135deg, rgba(34, 197, 94, 0.12) 0%, rgba(59, 130, 246, 0.1) 100%);
+      border: 1px solid rgba(34, 197, 94, 0.35);
+      border-radius: var(--radius-md);
+      padding: 1.15rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .results-banner__left {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .results-banner__icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: var(--accent-green);
+      color: #03150b;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.4rem;
+      font-weight: 700;
+      box-shadow: 0 0 16px var(--accent-green);
+    }
+
+    .results-banner__title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: #ffffff;
+      line-height: 1.2;
+    }
+
+    .results-banner__subtitle {
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      font-family: var(--font-mono);
+    }
+
+    .results-time-badge {
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 0.4rem 0.85rem;
+      border-radius: var(--radius-full);
+      font-size: 0.8rem;
+      font-family: var(--font-mono);
+      color: var(--accent-green);
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      white-space: nowrap;
+    }
+
+    /* Lead Summary Grid */
+    .lead-summary-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.75rem;
+    }
+
+    @media (max-width: 540px) {
+      .lead-summary-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .summary-card-mini {
+      background: var(--bg-card-subtle);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 0.75rem 0.9rem;
+    }
+
+    .summary-card-mini__label {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      margin-bottom: 0.2rem;
+    }
+
+    .summary-card-mini__value {
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* Priority Badges */
+    .priority-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 0.2rem 0.65rem;
+      border-radius: var(--radius-full);
+      font-family: var(--font-mono);
+      letter-spacing: 0.04em;
+    }
+
+    .priority-badge.high {
+      background: var(--accent-green-subtle);
+      color: var(--accent-green);
+      border: 1px solid rgba(34, 197, 94, 0.4);
+    }
+
+    .priority-badge.medium {
+      background: var(--accent-amber-subtle);
+      color: var(--accent-amber);
+      border: 1px solid rgba(245, 158, 11, 0.4);
+    }
+
+    .priority-badge.low {
+      background: var(--secondary-blue-subtle);
+      color: var(--secondary-blue-bright);
+      border: 1px solid rgba(59, 130, 246, 0.4);
+    }
+
+    /* AI Analysis Card */
+    .ai-note-box {
+      background: #09172c;
+      border-left: 3px solid var(--secondary-blue);
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      padding: 0.9rem 1.1rem;
+      font-size: 0.88rem;
+      line-height: 1.55;
+      color: var(--text-secondary);
+      position: relative;
+    }
+
+    .ai-note-box strong {
+      color: var(--secondary-blue-bright);
+    }
+
+    /* Actions Completed Checklist */
+    .completed-actions-card {
+      background: var(--bg-card-subtle);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 1rem 1.25rem;
+    }
+
+    .completed-actions-title {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 0.75rem;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .actions-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+    }
+
+    .action-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.6rem;
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+      line-height: 1.4;
+    }
+
+    .action-check {
+      color: var(--accent-green);
+      font-weight: 700;
+      font-size: 0.95rem;
+      flex-shrink: 0;
+      margin-top: -1px;
+    }
+
+    /* Real-time Payload Tabs (Interactive SaaS Polish) */
+    .payload-tabs-section {
+      background: #071224;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+    }
+
+    .payload-tab-bar {
+      display: flex;
+      border-bottom: 1px solid var(--border-subtle);
+      background: rgba(0, 0, 0, 0.2);
+    }
+
+    .payload-tab-btn {
+      flex: 1;
+      padding: 0.55rem 0.75rem;
+      font-size: 0.76rem;
+      font-weight: 600;
+      font-family: var(--font-main);
+      color: var(--text-muted);
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      transition: var(--transition-fast);
+      border-bottom: 2px solid transparent;
+    }
+
+    .payload-tab-btn:hover {
+      color: var(--text-secondary);
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    .payload-tab-btn.active {
+      color: var(--secondary-blue-bright);
+      background: rgba(59, 130, 246, 0.08);
+      border-bottom-color: var(--secondary-blue);
+    }
+
+    .payload-content-pane {
+      padding: 0.85rem 1rem;
+      font-size: 0.8rem;
+      line-height: 1.5;
+      display: none;
+      max-height: 160px;
+      overflow-y: auto;
+    }
+
+    .payload-content-pane.active {
+      display: block;
+    }
+
+    /* Email Simulation */
+    .mock-email {
+      background: #0d192d;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: var(--radius-sm);
+      padding: 0.75rem;
+      font-size: 0.8rem;
+    }
+
+    .mock-email__header {
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      padding-bottom: 0.4rem;
+      margin-bottom: 0.5rem;
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
+
+    .mock-email__subject {
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 0.2rem;
+    }
+
+    /* WhatsApp Simulation */
+    .mock-whatsapp {
+      background: #092318;
+      border: 1px solid rgba(34, 197, 94, 0.25);
+      border-radius: var(--radius-sm);
+      padding: 0.75rem;
+      font-size: 0.78rem;
+      color: #d1fae5;
+    }
+
+    .mock-whatsapp__badge {
+      display: inline-block;
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: var(--accent-green);
+      margin-bottom: 0.3rem;
+    }
+
+    /* Raw JSON Snippet */
+    .mock-json {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: #93c5fd;
+      white-space: pre;
+    }
+
+    /* Action Buttons in Results */
+    .results-btn-group {
+      display: flex;
+      gap: 0.75rem;
+      margin-top: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .reset-btn {
+      flex: 1;
+      background: var(--bg-card-elevated);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      font-family: var(--font-main);
+      font-weight: 600;
+      font-size: 0.92rem;
+      padding: 0.8rem 1.25rem;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      transition: var(--transition-fast);
+    }
+
+    .reset-btn:hover {
+      background: var(--secondary-blue-subtle);
+      border-color: var(--secondary-blue);
+      color: #ffffff;
+      transform: translateY(-1px);
+    }
+
+    .toggle-pipeline-btn {
+      background: transparent;
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      font-family: var(--font-main);
+      font-weight: 500;
+      font-size: 0.85rem;
+      padding: 0.8rem 1rem;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      transition: var(--transition-fast);
+    }
+
+    .toggle-pipeline-btn:hover {
+      border-color: var(--text-secondary);
+      color: var(--text-primary);
+    }
+
+    /* ==========================================================
+       5. ADDITIONAL CONTENT: WHAT THIS AUTOMATION REPLACES
+       ========================================================== */
+    .section-secondary {
+      padding: 4rem 0 1rem;
+      position: relative;
+    }
+
+    .section-header-centered {
+      text-align: center;
+      margin-bottom: 2.5rem;
+    }
+
+    .section-eyebrow {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent-green);
+      margin-bottom: 0.5rem;
+      background: var(--accent-green-subtle);
+      padding: 0.2rem 0.75rem;
+      border-radius: var(--radius-full);
+      border: 1px solid rgba(34, 197, 94, 0.25);
+    }
+
+    .section-title {
+      font-size: clamp(1.6rem, 3vw, 2.25rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+      margin-bottom: 0.5rem;
+    }
+
+    .section-desc {
+      font-size: 0.98rem;
+      color: var(--text-secondary);
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    /* 3 Cards Grid */
+    .replaces-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.5rem;
+      margin-bottom: 4rem;
+    }
+
+    @media (max-width: 880px) {
+      .replaces-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .replace-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 1.75rem 1.5rem;
+      transition: transform var(--transition-fast), border-color var(--transition-fast);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .replace-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--border-hover);
+    }
+
+    .replace-card__top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1.25rem;
+    }
+
+    .replace-card__icon {
+      width: 48px;
+      height: 48px;
+      border-radius: var(--radius-md);
+      background: var(--bg-card-subtle);
+      border: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+    }
+
+    .replace-card__savings-tag {
+      background: var(--accent-green-subtle);
+      color: var(--accent-green);
+      border: 1px solid rgba(34, 197, 94, 0.3);
+      font-size: 0.74rem;
+      font-weight: 700;
+      font-family: var(--font-mono);
+      padding: 0.25rem 0.65rem;
+      border-radius: var(--radius-full);
+      white-space: nowrap;
+    }
+
+    .replace-card__title {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 0.5rem;
+    }
+
+    .replace-card__comparison {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      margin-top: 1rem;
+      padding-top: 1rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      font-size: 0.84rem;
+      flex: 1;
+    }
+
+    .comparison-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.5rem;
+    }
+
+    .comparison-row--before {
+      color: #f87171;
+    }
+
+    .comparison-row--after {
+      color: #86efac;
+    }
+
+    .comparison-icon {
+      font-size: 0.9rem;
+      font-weight: 700;
+      margin-top: 1px;
+      flex-shrink: 0;
+    }
+
+    /* ==========================================================
+       6. TECH STACK BADGES & ARCHITECTURE
+       ========================================================== */
+    .tech-stack-section {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 2.5rem 2rem;
+      margin-bottom: 4rem;
+      text-align: center;
+    }
+
+    .tech-stack-title {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 0.5rem;
+    }
+
+    .tech-stack-sub {
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+      max-width: 540px;
+      margin: 0 auto 1.75rem;
+    }
+
+    .badges-wrapper {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.85rem;
+    }
+
+    .tech-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+      background: var(--bg-card-subtle);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-full);
+      padding: 0.55rem 1.15rem;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      transition: all var(--transition-fast);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    }
+
+    .tech-badge:hover {
+      border-color: var(--secondary-blue);
+      background: var(--secondary-blue-subtle);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px var(--secondary-blue-glow);
+    }
+
+    .tech-badge__icon {
+      font-size: 1.1rem;
+    }
+
+    .tech-badge__role {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+      margin-left: 0.2rem;
+    }
+
+    /* Workflow Pipeline Diagram Visualizer */
+    .pipeline-flow-diagram {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.6rem;
+      margin-top: 2rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      flex-wrap: wrap;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .flow-node {
+      background: #081324;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 0.35rem 0.75rem;
+      color: var(--text-secondary);
+      font-family: var(--font-mono);
+      font-weight: 500;
+    }
+
+    .flow-arrow {
+      color: var(--secondary-blue-bright);
+      font-weight: 700;
+    }
+
+    /* ==========================================================
+       7. FOOTER
+       ========================================================== */
+    .demo-footer {
+      margin-top: auto;
+      border-top: 1px solid var(--border-subtle);
+      background: rgba(6, 13, 24, 0.95);
+      padding: 2.25rem 1.5rem;
+      text-align: center;
+      position: relative;
+      z-index: 10;
+    }
+
+    .footer-disclaimer {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-bottom: 0.75rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      flex-wrap: wrap;
+    }
+
+    .footer-author {
+      font-size: 0.92rem;
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    .footer-author a {
+      color: var(--secondary-blue-bright);
+      text-decoration: none;
+      font-weight: 600;
+      transition: var(--transition-fast);
+    }
+
+    .footer-author a:hover {
+      color: #ffffff;
+      text-decoration: underline;
+    }
+
+    /* ==========================================================
+       KEYFRAME ANIMATIONS
+       ========================================================== */
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    @keyframes pulseGreen {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.4); opacity: 0.5; }
+    }
+
+    @keyframes pulseBlue {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.3); opacity: 0.6; }
+    }
+
+    @keyframes pulseRing {
+      0% { box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.5); }
+      70% { box-shadow: 0 0 0 10px rgba(59, 130, 246, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(59, 130, 246, 0); }
+    }
+
+    @keyframes checkBounce {
+      0% { transform: scale(0.6); opacity: 0; }
+      50% { transform: scale(1.2); }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .step-item.state-complete .step-complete-badge-dot {
+      animation: checkBounce 0.35s ease-out forwards;
+    }
+
+    /* Accessibility focus rings */
+    a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+      outline: 2px solid var(--secondary-blue);
+      outline-offset: 2px;
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 640px) {
+      .card {
+        padding: 1.25rem;
+      }
+      .page-header {
+        padding: 2rem 0 1.5rem;
+      }
+      .top-banner__inner {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.4rem;
+      }
+      .top-banner__back-link {
+        margin-top: 0.2rem;
+      }
+      .step-item {
+        padding: 0.75rem 0.85rem;
+      }
+      .step-desc {
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+      }
+    }
+  
+    </style>
+</head>
+<body>
+
+  <!-- Background decorative grid and glow -->
+  <div class="bg-grid-overlay" aria-hidden="true"></div>
+  <div class="ambient-orb ambient-orb--blue" aria-hidden="true"></div>
+  <div class="ambient-orb ambient-orb--green" aria-hidden="true"></div>
+
+  <!-- ==========================================================
+       1. TOP BANNER
+       ========================================================== -->
+  <aside class="top-banner" aria-label="Portfolio banner">
+    <div class="container top-banner__inner">
+      <div class="top-banner__credit">
+        <div class="creator-photo-badge">
+          <span>Kritika Sapkota</span>
+        </div>
+        <span style="opacity: 0.4; margin: 0 0.35rem;">|</span>
+        <a href="../../index.html" class="top-banner__back-link">← Back to Portfolio</a>
+      </div>
+      <div class="top-banner__badge">
+        <span class="top-banner__pulse"></span>
+        Interactive Demo
+      </div>
+    </div>
+  </aside>
+
+  <!-- ==========================================================
+       2. PAGE HEADER
+       ========================================================== */ -->
+  <header class="page-header">
+    <div class="container">
+      <div class="page-header__meta-tag">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+        </svg>
+        <span>Browser Simulation of an Automation</span>
+        <span class="page-header__subtitle-badge">Prototype</span>
+      </div>
+      <h1 class="page-header__title">Lead Capture Automation</h1>
+      <p class="page-header__subtitle">
+        Designed for n8n + an AI model — Interactive Demo
+      </p>
+      <p class="page-header__desc">
+        See how a lead capture automation would work. Fill out the form below, then watch each step run. Every step is simulated in your browser, and no data is sent anywhere.
+      </p>
+    </div>
+  </header>
+
+  <!-- ==========================================================
+       3. MAIN CONTENT: TWO-COLUMN DEMO
+       ========================================================== -->
+  <main class="container">
+    <div class="demo-grid">
+
+      <!-- LEFT COLUMN: LEAD SUBMISSION FORM -->
+      <section class="card" aria-labelledby="form-heading">
+        <div class="card__header">
+          <div class="card__heading-group">
+            <div class="card__heading-icon" aria-hidden="true">📝</div>
+            <div>
+              <h2 class="card__heading" id="form-heading">Submit a Lead</h2>
+            </div>
+          </div>
+          <span class="card__heading-tag">Webhook Source</span>
+        </div>
+
+        <!-- Quick Demo Fill Helpers -->
+        <div class="form-quick-fill">
+          <span class="form-quick-fill__label">Sample Data:</span>
+          <button type="button" class="quick-fill-btn" onclick="prefillSample('saas')">
+            <span>⚡ AI SaaS Lead</span>
+          </button>
+          <button type="button" class="quick-fill-btn" onclick="prefillSample('enterprise')">
+            <span>🏢 Enterprise Inq.</span>
+          </button>
+          <button type="button" class="quick-fill-btn" onclick="prefillSample('agency')">
+            <span>🎨 Agency Dev</span>
+          </button>
+        </div>
+
+        <form id="leadForm" class="lead-form" novalidate>
+          <!-- Full Name -->
+          <div class="form-group">
+            <label for="fullName" class="form-label">
+              <span>Full Name <span class="required-star">*</span></span>
+            </label>
+            <input 
+              type="text" 
+              id="fullName" 
+              name="fullName" 
+              class="form-input" 
+              placeholder="e.g. Alex Morgan" 
+              autocomplete="name"
+              required
+            >
+            <span class="error-msg" id="nameError">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+              Please enter your full name.
+            </span>
+          </div>
+
+          <!-- Email -->
+          <div class="form-group">
+            <label for="email" class="form-label">
+              <span>Business Email <span class="required-star">*</span></span>
+            </label>
+            <input 
+              type="email" 
+              id="email" 
+              name="email" 
+              class="form-input" 
+              placeholder="e.g. alex@acmeventures.com" 
+              autocomplete="email"
+              required
+            >
+            <span class="error-msg" id="emailError">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+              Please enter a valid email address.
+            </span>
+          </div>
+
+          <!-- Company Name -->
+          <div class="form-group">
+            <label for="company" class="form-label">
+              <span>Company Name</span>
+            </label>
+            <input 
+              type="text" 
+              id="company" 
+              name="company" 
+              class="form-input" 
+              placeholder="e.g. Acme Innovations Inc." 
+              autocomplete="organization"
+            >
+          </div>
+
+          <!-- Interest -->
+          <div class="form-group">
+            <label for="interest" class="form-label">
+              <span>Primary Interest</span>
+            </label>
+            <select id="interest" name="interest" class="form-select">
+              <option value="AI Automation" selected>AI Automation</option>
+              <option value="Website Development">Website Development</option>
+              <option value="AI Chatbot">AI Chatbot</option>
+              <option value="SaaS Application">SaaS Application</option>
+              <option value="General Inquiry">General Inquiry</option>
+            </select>
+          </div>
+
+          <!-- Message -->
+          <div class="form-group">
+            <label for="message" class="form-label">
+              <span>Project Details / Message</span>
+            </label>
+            <textarea 
+              id="message" 
+              name="message" 
+              rows="3" 
+              class="form-textarea" 
+              placeholder="Tell us about your team's workflow bottlenecks and goals..."
+            ></textarea>
+          </div>
+
+          <!-- Big CTA Button -->
+          <button type="submit" id="submitBtn" class="submit-btn">
+            <span class="spinner" aria-hidden="true"></span>
+            <span class="btn-icon">🚀</span>
+            <span class="btn-text">Submit &amp; Run Automation</span>
+          </button>
+
+          <p class="form-footnote">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            <span>Simulated webhook trigger — zero data saved to third parties</span>
+          </p>
+        </form>
+      </section>
+
+      <!-- RIGHT COLUMN: WORKFLOW VISUALIZER & RESULTS PANEL -->
+      <section class="card workflow-card" aria-labelledby="pipeline-heading">
+        <!-- Thin green progress bar at top of workflow card -->
+        <div class="workflow-progress-track">
+          <div class="workflow-progress-bar" id="topProgressBar"></div>
+        </div>
+
+        <div class="card__header">
+          <div class="card__heading-group">
+            <div class="card__heading-icon" aria-hidden="true">⚡</div>
+            <div>
+              <h2 class="card__heading" id="pipeline-heading">Automation Pipeline</h2>
+            </div>
+          </div>
+          <div class="workflow-status-live" id="workflowStatusBadge">
+            <span class="status-dot"></span>
+            <span id="workflowStatusText">Ready to trigger</span>
+          </div>
+        </div>
+
+        <!-- 6 PIPELINE WORKFLOW STEPS -->
+        <div class="pipeline-view" id="pipelineView">
+          <div class="steps-container">
+            <!-- Connecting dashed line and dynamic fill line -->
+            <div class="steps-connector-line"></div>
+            <div class="steps-connector-progress" id="stepsConnectorProgress"></div>
+
+            <!-- Step 1: Form Submitted -->
+            <div class="step-item state-waiting" id="step1">
+              <div class="step-icon-wrap">
+                <span class="step-main-icon">📥</span>
+                <span class="step-complete-badge-dot">✓</span>
+              </div>
+              <div class="step-body">
+                <div class="step-title-row">
+                  <span class="step-title">1. Form Submitted</span>
+                  <span class="step-badge badge-waiting" id="badgeStep1">Waiting</span>
+                </div>
+                <p class="step-desc">Lead data received and validated</p>
+              </div>
+            </div>
+
+            <!-- Step 2: AI Analysis -->
+            <div class="step-item state-waiting" id="step2">
+              <div class="step-icon-wrap">
+                <span class="step-main-icon">🤖</span>
+                <span class="step-complete-badge-dot">✓</span>
+              </div>
+              <div class="step-body">
+                <div class="step-title-row">
+                  <span class="step-title">2. AI Analysis</span>
+                  <span class="step-badge badge-waiting" id="badgeStep2">Waiting</span>
+                </div>
+                <p class="step-desc">Simulated AI step scores lead priority and intent</p>
+              </div>
+            </div>
+
+            <!-- Step 3: Saved to Sheets -->
+            <div class="step-item state-waiting" id="step3">
+              <div class="step-icon-wrap">
+                <span class="step-main-icon">📊</span>
+                <span class="step-complete-badge-dot">✓</span>
+              </div>
+              <div class="step-body">
+                <div class="step-title-row">
+                  <span class="step-title">3. Saved to Sheets</span>
+                  <span class="step-badge badge-waiting" id="badgeStep3">Waiting</span>
+                </div>
+                <p class="step-desc">Lead logged in Google Sheets CRM</p>
+              </div>
+            </div>
+
+            <!-- Step 4: Email Sent -->
+            <div class="step-item state-waiting" id="step4">
+              <div class="step-icon-wrap">
+                <span class="step-main-icon">📧</span>
+                <span class="step-complete-badge-dot">✓</span>
+              </div>
+              <div class="step-body">
+                <div class="step-title-row">
+                  <span class="step-title">4. Email Sent</span>
+                  <span class="step-badge badge-waiting" id="badgeStep4">Waiting</span>
+                </div>
+                <p class="step-desc">Personalized response email delivered to lead</p>
+              </div>
+            </div>
+
+            <!-- Step 5: Team Notified -->
+            <div class="step-item state-waiting" id="step5">
+              <div class="step-icon-wrap">
+                <span class="step-main-icon">🔔</span>
+                <span class="step-complete-badge-dot">✓</span>
+              </div>
+              <div class="step-body">
+                <div class="step-title-row">
+                  <span class="step-title">5. Team Notified</span>
+                  <span class="step-badge badge-waiting" id="badgeStep5">Waiting</span>
+                </div>
+                <p class="step-desc">WhatsApp/Slack alert sent to sales team</p>
+              </div>
+            </div>
+
+            <!-- Step 6: CRM Updated -->
+            <div class="step-item state-waiting" id="step6">
+              <div class="step-icon-wrap">
+                <span class="step-main-icon">✅</span>
+                <span class="step-complete-badge-dot">✓</span>
+              </div>
+              <div class="step-body">
+                <div class="step-title-row">
+                  <span class="step-title">6. CRM Updated</span>
+                  <span class="step-badge badge-waiting" id="badgeStep6">Waiting</span>
+                </div>
+                <p class="step-desc">Lead queued with priority score in CRM</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4. RESULTS PANEL (Slides in after automation completes) -->
+        <div class="results-panel" id="resultsPanel" aria-live="polite">
+          
+          <!-- Banner -->
+          <div class="results-banner">
+            <div class="results-banner__left">
+              <div class="results-banner__icon">✓</div>
+              <div>
+                <h3 class="results-banner__title">Automation Executed Successfully</h3>
+                <p class="results-banner__subtitle">All 6 workflow nodes completed with zero errors</p>
+              </div>
+            </div>
+            <div class="results-time-badge">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              <span>Processed in: <strong id="resProcessingTime">1.8 seconds</strong></span>
+            </div>
+          </div>
+
+          <!-- Lead Summary Grid -->
+          <div class="lead-summary-grid">
+            <div class="summary-card-mini">
+              <div class="summary-card-mini__label">Lead Name</div>
+              <div class="summary-card-mini__value" id="resLeadName">—</div>
+            </div>
+            <div class="summary-card-mini">
+              <div class="summary-card-mini__label">Email Address</div>
+              <div class="summary-card-mini__value" id="resLeadEmail">—</div>
+            </div>
+            <div class="summary-card-mini">
+              <div class="summary-card-mini__label">Company / Interest</div>
+              <div class="summary-card-mini__value" id="resLeadCompanyInterest">—</div>
+            </div>
+            <div class="summary-card-mini">
+              <div class="summary-card-mini__label">AI Priority Assessment</div>
+              <div class="summary-card-mini__value">
+                <span class="priority-badge" id="resPriorityBadge">HIGH PRIORITY</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- AI Evaluation Note -->
+          <div class="ai-note-box" id="resAiNote">
+            🤖 <strong>AI Synthesis:</strong> Lead demonstrates high buying intent with immediate project timeline. Recommended sales action: initiate calendar invite within 60 minutes.
+          </div>
+
+          <!-- Completed Actions Checklist -->
+          <div class="completed-actions-card">
+            <div class="completed-actions-title">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--accent-green)" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+              <span>Actions Completed</span>
+            </div>
+            <ul class="actions-list">
+              <li class="action-item">
+                <span class="action-check">✓</span>
+                <span>Inbound payload received and validated via secure Webhook</span>
+              </li>
+              <li class="action-item">
+                <span class="action-check">✓</span>
+                <span>Lead scored for intent &amp; priority (simulated AI step)</span>
+              </li>
+              <li class="action-item">
+                <span class="action-check">✓</span>
+                <span>Row appended to Google Sheets CRM (Sheet: "Inbound_Leads_2026")</span>
+              </li>
+              <li class="action-item">
+                <span class="action-check">✓</span>
+                <span>Personalized dynamic confirmation email dispatched to prospect</span>
+              </li>
+              <li class="action-item">
+                <span class="action-check">✓</span>
+                <span>Instant alert pinged to Sales Team WhatsApp channel</span>
+              </li>
+              <li class="action-item">
+                <span class="action-check">✓</span>
+                <span>HubSpot / CRM pipeline updated with lead qualification status</span>
+              </li>
+            </ul>
+          </div>
+
+          <!-- Interactive Generated Payloads Tabs -->
+          <div class="payload-tabs-section">
+            <div class="payload-tab-bar">
+              <button type="button" class="payload-tab-btn active" onclick="switchPayloadTab('email')">
+                <span>📧 Response Email</span>
+              </button>
+              <button type="button" class="payload-tab-btn" onclick="switchPayloadTab('whatsapp')">
+                <span>💬 WhatsApp Alert</span>
+              </button>
+              <button type="button" class="payload-tab-btn" onclick="switchPayloadTab('json')">
+                <span>⚙️ n8n Payload</span>
+              </button>
+            </div>
+
+            <!-- Email tab -->
+            <div class="payload-content-pane active" id="pane-email">
+              <div class="mock-email">
+                <div class="mock-email__header">
+                  <div><strong>From:</strong> Kritika Sapkota &lt;hello@kritikasapkota.com&gt;</div>
+                  <div><strong>To:</strong> <span id="mockEmailTo">lead@company.com</span></div>
+                  <div><strong>Subject:</strong> <span id="mockEmailSubject">Next Steps for your project</span></div>
+                </div>
+                <p id="mockEmailBody">
+                  Hi there, thanks for reaching out regarding your project! We've received your request and our team is already reviewing the details. We'll be in touch within a few hours.
+                </p>
+              </div>
+            </div>
+
+            <!-- WhatsApp tab -->
+            <div class="payload-content-pane" id="pane-whatsapp">
+              <div class="mock-whatsapp">
+                <div class="mock-whatsapp__badge">🟢 SALES BOT DISPATCH</div>
+                <div id="mockWhatsappBody">
+                  🚨 <strong>*NEW HOT LEAD ARRIVED*</strong><br>
+                  • <strong>Name:</strong> Alex Morgan<br>
+                  • <strong>Interest:</strong> AI Automation<br>
+                  • <strong>Priority:</strong> HIGH (Score: 94/100)<br>
+                  👉 Rep Assigned: Kritika Sapkota
+                </div>
+              </div>
+            </div>
+
+            <!-- JSON tab -->
+            <div class="payload-content-pane" id="pane-json">
+              <pre class="mock-json" id="mockJsonBody">{
+  "workflow_id": "wf_lead_capture_ai",
+  "status": "success",
+  "execution_time_ms": 1820,
+  "nodes_executed": 6
+}</pre>
+            </div>
+          </div>
+
+          <!-- Result Buttons -->
+          <div class="results-btn-group">
+            <button type="button" class="reset-btn" id="resetWorkflowBtn" onclick="resetWorkflow()">
+              <span>🔄</span>
+              <span>Submit Another Lead</span>
+            </button>
+            <button type="button" class="toggle-pipeline-btn" onclick="togglePipelineView()">
+              <span>👁️</span>
+              <span id="togglePipelineLabel">View Pipeline Steps</span>
+            </button>
+          </div>
+
+        </div>
+
+      </section>
+
+    </div>
+  </main>
+
+  <!-- ==========================================================
+       5. ADDITIONAL CONTENT: WHAT THIS AUTOMATION REPLACES
+       ========================================================== -->
+  <section class="section-secondary container" aria-labelledby="replaces-title">
+    <div class="section-header-centered">
+      <span class="section-eyebrow">Why It Matters</span>
+      <h2 class="section-title" id="replaces-title">What This Automation Replaces</h2>
+      <p class="section-desc">
+        Handling leads by hand takes time away from actual sales work. Here is what a workflow like this is designed to replace:
+      </p>
+    </div>
+
+    <div class="replaces-grid">
+      <!-- Card 1 -->
+      <article class="replace-card">
+        <div class="replace-card__top">
+          <div class="replace-card__icon" aria-hidden="true">✉️</div>
+          <span class="replace-card__savings-tag">Less Manual Typing</span>
+        </div>
+        <h3 class="replace-card__title">Manual Email Replies</h3>
+        <p class="step-desc">
+          Eliminates standard inquiry typing and manual template copying across team inboxes.
+        </p>
+        <div class="replace-card__comparison">
+          <div class="comparison-row comparison-row--before">
+            <span class="comparison-icon">✕</span>
+            <span><strong>Before:</strong> Replies wait until someone has time to write them.</span>
+          </div>
+          <div class="comparison-row comparison-row--after">
+            <span class="comparison-icon">✓</span>
+            <span><strong>Automated:</strong> A personalised reply goes out as soon as the form is sent.</span>
+          </div>
+        </div>
+      </article>
+
+      <!-- Card 2 -->
+      <article class="replace-card">
+        <div class="replace-card__top">
+          <div class="replace-card__icon" aria-hidden="true">📊</div>
+          <span class="replace-card__savings-tag">Less Copy-Pasting</span>
+        </div>
+        <h3 class="replace-card__title">Spreadsheet Updates</h3>
+        <p class="step-desc">
+          Automates copy-pasting customer details from emails into CRM databases or sheets.
+        </p>
+        <div class="replace-card__comparison">
+          <div class="comparison-row comparison-row--before">
+            <span class="comparison-icon">✕</span>
+            <span><strong>Before:</strong> Inconsistent data, missing fields, typos, and duplicate rows.</span>
+          </div>
+          <div class="comparison-row comparison-row--after">
+            <span class="comparison-icon">✓</span>
+            <span><strong>Automated:</strong> Details land in the right columns automatically, with an optional AI category.</span>
+          </div>
+        </div>
+      </article>
+
+      <!-- Card 3 -->
+      <article class="replace-card">
+        <div class="replace-card__top">
+          <div class="replace-card__icon" aria-hidden="true">🔔</div>
+          <span class="replace-card__savings-tag">Faster Alerts</span>
+        </div>
+        <h3 class="replace-card__title">Team Notifications</h3>
+        <p class="step-desc">
+          Routes urgent high-ticket prospects straight to sales reps on messaging apps.
+        </p>
+        <div class="replace-card__comparison">
+          <div class="comparison-row comparison-row--before">
+            <span class="comparison-icon">✕</span>
+            <span><strong>Before:</strong> Leads sit unnoticed until team members open their inbox.</span>
+          </div>
+          <div class="comparison-row comparison-row--after">
+            <span class="comparison-icon">✓</span>
+            <span><strong>Automated:</strong> An instant WhatsApp or Slack alert that includes the lead&#39;s score.</span>
+          </div>
+        </div>
+      </article>
+    </div>
+
+    <!-- 6. TECH STACK & ARCHITECTURE -->
+    <div class="tech-stack-section">
+      <h3 class="tech-stack-title">Tech Stack for a Full Version</h3>
+      <p class="tech-stack-sub">
+        This demo simulates these steps in the browser. A client build would connect them for real.
+      </p>
+
+      <div class="badges-wrapper">
+        <div class="tech-badge">
+          <span class="tech-badge__icon">⚡</span>
+          <span>n8n</span>
+          <span class="tech-badge__role">Orchestration</span>
+        </div>
+
+        <div class="tech-badge">
+          <span class="tech-badge__icon">🤖</span>
+          <span>OpenAI API</span>
+          <span class="tech-badge__role">Lead Scoring</span>
+        </div>
+
+        <div class="tech-badge">
+          <span class="tech-badge__icon">📊</span>
+          <span>Google Sheets API</span>
+          <span class="tech-badge__role">CRM Database</span>
+        </div>
+
+        <div class="tech-badge">
+          <span class="tech-badge__icon">💬</span>
+          <span>WhatsApp Business API</span>
+          <span class="tech-badge__role">Instant Alerts</span>
+        </div>
+
+        <div class="tech-badge">
+          <span class="tech-badge__icon">🔗</span>
+          <span>REST Webhooks</span>
+          <span class="tech-badge__role">Event Triggers</span>
+        </div>
+      </div>
+
+      <!-- Pipeline architecture diagram -->
+      <div class="pipeline-flow-diagram" aria-label="Workflow architecture map">
+        <span class="flow-node">Form Webhook</span>
+        <span class="flow-arrow">➔</span>
+        <span class="flow-node">n8n Node</span>
+        <span class="flow-arrow">➔</span>
+        <span class="flow-node">OpenAI Prompt</span>
+        <span class="flow-arrow">➔</span>
+        <span class="flow-node">Sheets / Email / WhatsApp</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==========================================================
+       7. FOOTER
+       ========================================================== -->
+  <footer class="demo-footer">
+    <div class="container">
+      <p class="footer-disclaimer" style="font-size: 0.88rem; color: var(--text-secondary);">
+        ⚠️ This is a visual demonstration. No real data is processed or sent. Built by <a href="../../index.html" style="color: var(--secondary-blue-bright); font-weight: 600; text-decoration: none;">Kritika Sapkota</a>
+      </p>
+    </div>
+  </footer>
+
+  <!-- ==========================================================
+       JAVASCRIPT LOGIC
+       ========================================================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      // Elements
+      const form = document.getElementById('leadForm');
+      const fullNameInput = document.getElementById('fullName');
+      const emailInput = document.getElementById('email');
+      const companyInput = document.getElementById('company');
+      const interestSelect = document.getElementById('interest');
+      const messageTextarea = document.getElementById('message');
+      const submitBtn = document.getElementById('submitBtn');
+      const submitBtnText = submitBtn.querySelector('.btn-text');
+
+      const nameError = document.getElementById('nameError');
+      const emailError = document.getElementById('emailError');
+
+      const pipelineView = document.getElementById('pipelineView');
+      const resultsPanel = document.getElementById('resultsPanel');
+      const topProgressBar = document.getElementById('topProgressBar');
+      const stepsConnectorProgress = document.getElementById('stepsConnectorProgress');
+      const workflowStatusBadge = document.getElementById('workflowStatusBadge');
+      const workflowStatusText = document.getElementById('workflowStatusText');
+
+      // Results Elements
+      const resLeadName = document.getElementById('resLeadName');
+      const resLeadEmail = document.getElementById('resLeadEmail');
+      const resLeadCompanyInterest = document.getElementById('resLeadCompanyInterest');
+      const resPriorityBadge = document.getElementById('resPriorityBadge');
+      const resAiNote = document.getElementById('resAiNote');
+      const resProcessingTime = document.getElementById('resProcessingTime');
+
+      // Mock Elements
+      const mockEmailTo = document.getElementById('mockEmailTo');
+      const mockEmailSubject = document.getElementById('mockEmailSubject');
+      const mockEmailBody = document.getElementById('mockEmailBody');
+      const mockWhatsappBody = document.getElementById('mockWhatsappBody');
+      const mockJsonBody = document.getElementById('mockJsonBody');
+      const togglePipelineLabel = document.getElementById('togglePipelineLabel');
+
+      const TOTAL_STEPS = 6;
+      const STEP_DURATION = 900; // ms per step as specified
+      let isRunning = false;
+      let activeTimer = null;
+
+      // Sample Prefill Functionality for fast testing
+      window.prefillSample = function (type) {
+        if (isRunning) return;
+        clearErrors();
+
+        if (type === 'saas') {
+          fullNameInput.value = 'Sarah Chen';
+          emailInput.value = 'sarah.chen@novasystems.io';
+          companyInput.value = 'Nova Systems';
+          interestSelect.value = 'AI Automation';
+          messageTextarea.value = 'We want to automate inbound customer qualification and ticket triage using LLMs connected with n8n and our internal CRM.';
+        } else if (type === 'enterprise') {
+          fullNameInput.value = 'David Sterling';
+          emailInput.value = 'd.sterling@vanguardlogistics.com';
+          companyInput.value = 'Vanguard Logistics';
+          interestSelect.value = 'SaaS Application';
+          messageTextarea.value = 'Looking for an end-to-end portal to track shipments, dispatch drivers via WhatsApp, and generate automated weekly client digests.';
+        } else if (type === 'agency') {
+          fullNameInput.value = 'Elena Rostova';
+          emailInput.value = 'elena@creativepulse.design';
+          companyInput.value = 'Creative Pulse';
+          interestSelect.value = 'Website Development';
+          messageTextarea.value = 'Need a fast, high-converting portfolio website for our agency with integrated lead capture and interactive client proof.';
+        }
+      };
+
+      // Form validation helper
+      function validateEmail(email) {
+        return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+      }
+
+      function clearErrors() {
+        fullNameInput.classList.remove('has-error');
+        nameError.classList.remove('visible');
+        emailInput.classList.remove('has-error');
+        emailError.classList.remove('visible');
+      }
+
+      // Input event listeners to clear error on typing
+      fullNameInput.addEventListener('input', () => {
+        if (fullNameInput.value.trim()) {
+          fullNameInput.classList.remove('has-error');
+          nameError.classList.remove('visible');
+        }
+      });
+
+      emailInput.addEventListener('input', () => {
+        if (validateEmail(emailInput.value.trim())) {
+          emailInput.classList.remove('has-error');
+          emailError.classList.remove('visible');
+        }
+      });
+
+      // Form Submit Handler
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        if (isRunning) return;
+
+        clearErrors();
+        let isValid = true;
+
+        const nameVal = fullNameInput.value.trim();
+        const emailVal = emailInput.value.trim();
+        const companyVal = companyInput.value.trim() || 'Independent / Confidential';
+        const interestVal = interestSelect.value;
+        const messageVal = messageTextarea.value.trim() || 'General inquiry regarding automation solutions.';
+
+        if (!nameVal) {
+          fullNameInput.classList.add('has-error');
+          nameError.classList.add('visible');
+          isValid = false;
+        }
+
+        if (!emailVal || !validateEmail(emailVal)) {
+          emailInput.classList.add('has-error');
+          emailError.classList.add('visible');
+          isValid = false;
+        }
+
+        if (!isValid) {
+          // Focus first invalid
+          if (!nameVal) fullNameInput.focus();
+          else emailInput.focus();
+          return;
+        }
+
+        // Validated! Run workflow execution
+        startAutomation({
+          name: nameVal,
+          email: emailVal,
+          company: companyVal,
+          interest: interestVal,
+          message: messageVal
+        });
+      });
+
+      function setStepState(stepNumber, state) {
+        const stepEl = document.getElementById(`step${stepNumber}`);
+        const badgeEl = document.getElementById(`badgeStep${stepNumber}`);
+        if (!stepEl || !badgeEl) return;
+
+        stepEl.classList.remove('state-waiting', 'state-processing', 'state-complete');
+        badgeEl.classList.remove('badge-waiting', 'badge-processing', 'badge-complete');
+
+        if (state === 'processing') {
+          stepEl.classList.add('state-processing');
+          badgeEl.classList.add('badge-processing');
+          badgeEl.innerHTML = '<span class="spinner-mini"></span> Processing...';
+        } else if (state === 'complete') {
+          stepEl.classList.add('state-complete');
+          badgeEl.classList.add('badge-complete');
+          badgeEl.textContent = 'Complete ✓';
+        } else {
+          stepEl.classList.add('state-waiting');
+          badgeEl.classList.add('badge-waiting');
+          badgeEl.textContent = 'Waiting';
+        }
+      }
+
+      function startAutomation(leadData) {
+        isRunning = true;
+
+        // UI state update
+        submitBtn.disabled = true;
+        submitBtn.classList.add('running');
+        submitBtnText.textContent = 'Executing Workflow...';
+        
+        // Ensure pipeline is visible, results hidden
+        pipelineView.style.display = 'block';
+        pipelineView.classList.remove('fade-out');
+        resultsPanel.classList.remove('visible');
+        resultsPanel.style.display = 'none';
+
+        workflowStatusBadge.className = 'workflow-status-live running';
+        workflowStatusText.textContent = 'Executing 6 nodes...';
+
+        // Reset all steps to waiting
+        for (let i = 1; i <= TOTAL_STEPS; i++) {
+          setStepState(i, 'waiting');
+        }
+        topProgressBar.style.width = '0%';
+        stepsConnectorProgress.style.height = '0%';
+
+        let currentStep = 1;
+
+        function runNextStep() {
+          if (currentStep > TOTAL_STEPS) {
+            // Automation complete!
+            finishAutomation(leadData);
+            return;
+          }
+
+          // Set current step to processing
+          setStepState(currentStep, 'processing');
+          workflowStatusText.textContent = `Node ${currentStep}/${TOTAL_STEPS} active...`;
+
+          // Update progress indicators
+          const stepPercent = ((currentStep - 0.5) / TOTAL_STEPS) * 100;
+          topProgressBar.style.width = `${stepPercent}%`;
+          stepsConnectorProgress.style.height = `${((currentStep - 1) / (TOTAL_STEPS - 1)) * 100}%`;
+
+          activeTimer = setTimeout(() => {
+            // Mark step complete
+            setStepState(currentStep, 'complete');
+            const completedPercent = (currentStep / TOTAL_STEPS) * 100;
+            topProgressBar.style.width = `${completedPercent}%`;
+            stepsConnectorProgress.style.height = `${((currentStep - 1) / (TOTAL_STEPS - 1)) * 100}%`;
+
+            currentStep++;
+            activeTimer = setTimeout(runNextStep, 200);
+          }, STEP_DURATION);
+        }
+
+        // Start step 1 after 200ms
+        activeTimer = setTimeout(runNextStep, 200);
+      }
+
+      function finishAutomation(leadData) {
+        workflowStatusBadge.className = 'workflow-status-live completed';
+        workflowStatusText.textContent = 'Workflow Complete';
+        topProgressBar.style.width = '100%';
+        stepsConnectorProgress.style.height = '100%';
+
+        // Generate realistic AI Priority assessment
+        const priorities = ['HIGH', 'MEDIUM', 'LOW'];
+        // High propensity if message mentions "automate", "CRM", "urgent", "team"
+        let assessedPriority = 'HIGH';
+        const msgLower = (leadData.message + ' ' + leadData.interest).toLowerCase();
+        if (msgLower.includes('general') || msgLower.includes('just looking')) {
+          assessedPriority = 'LOW';
+        } else if (msgLower.includes('website') && !msgLower.includes('automation')) {
+          assessedPriority = 'MEDIUM';
+        } else {
+          // Weighted random with preference for HIGH/MEDIUM
+          assessedPriority = Math.random() < 0.65 ? 'HIGH' : (Math.random() < 0.8 ? 'MEDIUM' : 'LOW');
+        }
+
+        // Populate Results Panel data
+        resLeadName.textContent = leadData.name;
+        resLeadEmail.textContent = leadData.email;
+        resLeadCompanyInterest.textContent = `${leadData.company} • ${leadData.interest}`;
+        resProcessingTime.textContent = '1.8 seconds';
+
+        // Badge styling
+        resPriorityBadge.className = `priority-badge ${assessedPriority.toLowerCase()}`;
+        resPriorityBadge.textContent = `${assessedPriority} PRIORITY`;
+
+        // Tailored AI Note
+        let noteText = '';
+        if (assessedPriority === 'HIGH') {
+          noteText = `🤖 <strong>Scoring Note:</strong> This lead shows <strong>high</strong> buying intent based on message sentiment and company context. Recommended action: schedule discovery call within 1 hour.`;
+        } else if (assessedPriority === 'MEDIUM') {
+          noteText = `🤖 <strong>Scoring Note:</strong> This lead shows <strong>medium</strong> buying intent based on message sentiment and company context. Recommended action: send personalized case studies and follow up in 24 hours.`;
+        } else {
+          noteText = `🤖 <strong>Scoring Note:</strong> This lead shows <strong>low</strong> buying intent based on message sentiment and company context. Recommended action: queue for automated educational email sequence.`;
+        }
+        resAiNote.innerHTML = noteText;
+
+        // Populate Mock Previews
+        mockEmailTo.textContent = `${leadData.name} <${leadData.email}>`;
+        mockEmailSubject.textContent = `Thanks for connecting, ${leadData.name.split(' ')[0]}! Next steps for ${leadData.interest}`;
+        mockEmailBody.innerHTML = `Hi ${leadData.name.split(' ')[0]},<br><br>Thank you for submitting your project inquiry for <strong>${leadData.interest}</strong>. We've logged your request into our pipeline.<br><br>Based on your notes (<em>"${escapeHtml(leadData.message.substring(0, 100))}${leadData.message.length > 100 ? '...' : ''}"</em>), our team has prepared custom case studies tailored to ${escapeHtml(leadData.company)}.<br><br>Best regards,<br><strong>Kritika Sapkota</strong>`;
+
+        mockWhatsappBody.innerHTML = `🚨 <strong>*NEW HOT LEAD ARRIVED*</strong><br>• <strong>Name:</strong> ${escapeHtml(leadData.name)}<br>• <strong>Company:</strong> ${escapeHtml(leadData.company)}<br>• <strong>Interest:</strong> ${escapeHtml(leadData.interest)}<br>• <strong>AI Priority:</strong> ${assessedPriority} (Analyzed in 1.8s)<br>👉 <a href="#" style="color:#22c55e;text-decoration:underline;">Click to open Lead record in Sheets</a>`;
+
+        mockJsonBody.textContent = JSON.stringify({
+          webhook_id: "wh_lead_inbound_9831",
+          timestamp: new Date().toISOString(),
+          lead: {
+            name: leadData.name,
+            email: leadData.email,
+            company: leadData.company,
+            interest: leadData.interest,
+            raw_message: leadData.message
+          },
+          ai_enrichment: {
+            model: "gpt-4o",
+            priority: assessedPriority,
+            sentiment_score: assessedPriority === 'HIGH' ? 0.94 : (assessedPriority === 'MEDIUM' ? 0.76 : 0.45),
+            estimated_budget: assessedPriority === 'HIGH' ? "$2,500 - $7,000" : "$1,000 - $3,000"
+          },
+          integrations: {
+            google_sheets: { status: "ROW_APPENDED", sheet_id: "1c9x_CRM_2026", row: 148 },
+            email_dispatcher: { status: "DELIVERED", provider: "SMTP/Resend", msg_id: "msg_892b" },
+            whatsapp_webhook: { status: "SENT", recipient: "+977-SalesTeam" }
+          },
+          execution_time_ms: 1842
+        }, null, 2);
+
+        // Transition: Hide workflow steps section and show Results Panel with smooth fade-in
+        setTimeout(() => {
+          pipelineView.classList.add('fade-out');
+
+          setTimeout(() => {
+            pipelineView.style.display = 'none';
+            resultsPanel.style.display = 'flex';
+            // Force reflow for CSS transition
+            void resultsPanel.offsetWidth;
+            resultsPanel.classList.add('visible');
+
+            // Re-enable submit button with reset state
+            submitBtn.disabled = false;
+            submitBtn.classList.remove('running');
+            submitBtnText.textContent = '🚀 Submit & Run Automation';
+            isRunning = false;
+          }, 350);
+
+        }, 600);
+      }
+
+      // Reset function
+      window.resetWorkflow = function () {
+        if (activeTimer) clearTimeout(activeTimer);
+        isRunning = false;
+
+        submitBtn.disabled = false;
+        submitBtn.classList.remove('running');
+        submitBtnText.textContent = '🚀 Submit & Run Automation';
+
+        workflowStatusBadge.className = 'workflow-status-live';
+        workflowStatusText.textContent = 'Ready to trigger';
+
+        topProgressBar.style.width = '0%';
+        stepsConnectorProgress.style.height = '0%';
+
+        // Reset steps
+        for (let i = 1; i <= TOTAL_STEPS; i++) {
+          setStepState(i, 'waiting');
+        }
+
+        // Fade out results, show pipeline
+        resultsPanel.classList.remove('visible');
+        setTimeout(() => {
+          resultsPanel.style.display = 'none';
+          pipelineView.style.display = 'block';
+          void pipelineView.offsetWidth;
+          pipelineView.classList.remove('fade-out');
+          togglePipelineLabel.textContent = 'View Pipeline Steps';
+        }, 200);
+      };
+
+      // Toggle viewing the completed steps vs results
+      window.togglePipelineView = function () {
+        const isResultsVisible = resultsPanel.style.display !== 'none' && resultsPanel.classList.contains('visible');
+        if (isResultsVisible) {
+          resultsPanel.classList.remove('visible');
+          setTimeout(() => {
+            resultsPanel.style.display = 'none';
+            pipelineView.style.display = 'block';
+            void pipelineView.offsetWidth;
+            pipelineView.classList.remove('fade-out');
+            togglePipelineLabel.textContent = 'Back to Results';
+          }, 200);
+        } else {
+          pipelineView.classList.add('fade-out');
+          setTimeout(() => {
+            pipelineView.style.display = 'none';
+            resultsPanel.style.display = 'flex';
+            void resultsPanel.offsetWidth;
+            resultsPanel.classList.add('visible');
+            togglePipelineLabel.textContent = 'View Pipeline Steps';
+          }, 200);
+        }
+      };
+
+      // Switch payload preview tab
+      window.switchPayloadTab = function (tabName) {
+        const tabs = document.querySelectorAll('.payload-tab-btn');
+        tabs.forEach(tab => tab.classList.remove('active'));
+
+        const panes = document.querySelectorAll('.payload-content-pane');
+        panes.forEach(pane => pane.classList.remove('active'));
+
+        const targetPane = document.getElementById(`pane-${tabName}`);
+        if (targetPane) targetPane.classList.add('active');
+
+        // Highlight matching button
+        const activeBtn = Array.from(tabs).find(btn => btn.getAttribute('onclick').includes(tabName));
+        if (activeBtn) activeBtn.classList.add('active');
+      };
+
+      // XSS sanitizer for safe text display in previews
+      function escapeHtml(text) {
+        if (!text) return '';
+        return text
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#039;");
+      }
+
+    })();
+  </script>
+</body>
+</html>
